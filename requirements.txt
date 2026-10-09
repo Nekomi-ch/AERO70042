@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+cartopy
+xarray
+netcdf4
+pandas
+pycontrails

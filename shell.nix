@@ -1,24 +1,12 @@
-let
-	pkgs = import <nixpkgs> {};
+{pkgs ? import <nixpkgs> {} }:
 
-	python = pkgs.python3.override {
-    	self = python;
-    	packageOverrides = pyfinal: pyprev: {
-      		pycontrails = pyfinal.callPackage ./pycontrails.nix { };
-    	};
-  	};
-
-in pkgs.mkShell {
+pkgs.mkShell {
 	packages = [
-    	(pkgs.python3.withPackages (python-pkgs: with python-pkgs; [
-      		numpy
-      		scipy
-			matplotlib
-			#cartopy
-			xarray
-			netcdf4
-			pandas
-			#pycontrails
-    	]))
+		pkgs.python3
+	];
+
+	env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+		pkgs.stdenv.cc.cc.lib
+		pkgs.libz
 	];
 }
