@@ -18,4 +18,8 @@ passengers = 206
 cruiseLD = 20 #L/D ratio
 wingspan = 35.80 #m
 
+#Locations, LHR to BOS, Longitude then Latitude
+LHR = np.array([51, 28, 39, 0, 27, 41])
+BOS = np.array([42, 21, 47, 71, 00, 23])
+
 fuelFlow_LTO = np.array([0.279, 0.099, 1.023, 0.839])
