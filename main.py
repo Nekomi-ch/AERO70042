@@ -28,6 +28,8 @@ passengers = 206
 cruiseLD = 20 #L/D ratio
 wingspan = 35.80 #m
 
+cruiseAlt = 34000 #ft Assumed from old flight data
+
 #Locations, LHR to BOS, Latitude then Longitude (N, W)
 LHR = np.array([51 + 28/60 + 39/3600, -(0 + 27/60 + 41/3600)])
 BOS = np.array([42 + 21/60 + 47/4600, -(71 + 0/60 + 23/3600)])
@@ -53,3 +55,5 @@ print("Total Fuel Burned : " + str(totalFuelBurned) + " tons")
 
 avgFuelFlow = avgFuelFlow(time,totalFuelBurned)
 print("Rate of Fuel Burned : " + str(avgFuelFlow) + " kg/s")
+
+
