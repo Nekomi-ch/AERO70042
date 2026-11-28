@@ -1,11 +1,16 @@
 # Import 
 import sys
 import numpy as np
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import matplotlib.pyplot as plt
 
 from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
 from calculateImpact import cruiseFuel
 from calculateImpact import avgFuelFlow
+
+from dividingEmissions import calcWaypoints
 
 
 # Getting input path
@@ -45,15 +50,33 @@ EI_nnvPM_LTO = np.array([0.407, 3.25, 3.12, 4.01]) #number of particles * 10^14/
 #------------------------
 
 #testVal = calcLTO(EI_NOx_LTO, fuelFlow_LTO)
-distance, time = cruiseMission(LHR,BOS,cruiseM)
+#distance, time = cruiseMission(LHR,BOS,cruiseM)
 
-print("Distance : " + str(distance) + " km")
-print("Time : " + str(time) + " s")
+#print("Distance : " + str(distance) + " km")
+#print("Time : " + str(time) + " s")
 
-totalFuelBurned = cruiseFuel(cruiseLD, distance, maxTakeoffWeight)
-print("Total Fuel Burned : " + str(totalFuelBurned) + " tons")
+#totalFuelBurned = cruiseFuel(cruiseLD, distance, maxTakeoffWeight)
+#print("Total Fuel Burned : " + str(totalFuelBurned) + " tons")
 
-avgFuelFlow = avgFuelFlow(time,totalFuelBurned)
-print("Rate of Fuel Burned : " + str(avgFuelFlow) + " kg/s")
+#avgFuelFlow = avgFuelFlow(time,totalFuelBurned)
+#print("Rate of Fuel Burned : " + str(avgFuelFlow) + " kg/s")
+
+points = calcWaypoints(LHR,BOS,100)
+
+fig = plt.figure(figsize=(12, 6))
+ax = plt.axes(projection=ccrs.PlateCarree())
+ax.set_global() 
+
+ax.add_feature(cfeature.COASTLINE, linewidth=0.5)
+
+for i in range(100):
+    ax.plot(points[i,1], points[i,0], marker="x", color="red", markersize=3, transform=ccrs.PlateCarree())
+
+plt.savefig("world_map_coords.png", dpi=200)
+
+
+#------------------------
+# .dat file
+#------------------------
 
 

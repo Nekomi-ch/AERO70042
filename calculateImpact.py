@@ -61,14 +61,14 @@ def avgFuelFlow(time, burnedFuel):
     return avgFuelFlow
 
 #Function using BFFM2 
-def NOxEI(eiSea, temperature, pressure):
+def NOxEI(eiSea, temperature, pressure, fuelFlowAlt):
     #theta = Temp / Temp.amb 
     #delta = pressure / Pressure_amb in Pascals
     theta = temperature / 288.15 
     delta = pressure / 101325 
 
-    #original fuel flow at sea level
-    #fuelFlowAlt = fuelFlowSea / ((np.power(theta,3.8) / delta) * np.exp(0.2 * np.power(Mach,2)))
+    #original fuel flow at cruise down to sea level
+    fuelFlowSea = fuelFlowAlt * ((np.power(theta,3.8) / delta) * np.exp(0.2 * np.power(Mach,2)))
 
     #Emissions Indexes
     q = 0.00053 #From paper example calculation, but could be seen as 0, this is related to kg of H20 per kg of air
