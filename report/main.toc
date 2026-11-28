@@ -1,14 +1,6 @@
 \babel@toc {english}{}\relax 
 \contentsline {section}{List of Figures}{2}{}%
 \contentsline {section}{List of Tables}{3}{}%
-\contentsline {section}{List of Symbols}{4}{}%
-\contentsline {section}{\numberline {1}Introduction}{5}{}%
-\contentsline {section}{\numberline {2}Theory and Background}{5}{}%
-\contentsline {section}{\numberline {3}Methodology}{5}{}%
-\contentsline {section}{\numberline {4}Results and Discussions}{5}{}%
-\contentsline {subsection}{\numberline {4.1}Graphs}{5}{}%
-\contentsline {subsection}{\numberline {4.2}Tables}{5}{}%
-\contentsline {subsection}{\numberline {4.3}Equations}{5}{}%
-\contentsline {section}{\numberline {5}Conclusions}{6}{}%
-\contentsline {section}{References}{6}{}%
-\contentsline {section}{Appendix}{6}{}%
+\contentsline {section}{\numberline {1}Advanced Method}{4}{}%
+\contentsline {section}{References}{4}{}%
+\contentsline {section}{Appendix}{4}{}%
