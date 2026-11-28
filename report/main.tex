@@ -1,0 +1,105 @@
+%
+% LaTeX report template 
+%
+\documentclass[a4paper,10pt]{article}
+\usepackage{graphicx}
+\usepackage[english]{babel}
+\usepackage[latin1]{inputenc}
+\usepackage[top=2.54cm,bottom=2.54cm, left=2.54cm, right=2.54cm]{geometry}
+
+
+\begin{document}
+
+\begin{titlepage}
+\vspace*{-2cm}
+\centerline{\makebox[\textwidth]{\includegraphics[width=\paperwidth]{cover_page_header.png}}}
+\vspace{2cm}
+\center{\textbf{\Large{Report Title}}}
+\center{\large{Student's Name}}
+\center{\large{ CID Number}}
+\vspace{2cm}          
+\abstract{\noindent{Abstract is a concise summary of the report describing objectives and methods. Abstracts should also summarize main results and conclusions.}}
+\vspace{2cm}   
+\center{date}
+\vspace{7cm}
+\\
+\centerline{\makebox[\textwidth]{\includegraphics[width=\paperwidth]{cover_page_footer.png}}}
+\end{titlepage}  
+
+\newpage
+\tableofcontents
+\newpage
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures\newpage
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables\newpage
+\addcontentsline{toc}{section}{List of Symbols}
+\section*{List of Symbols} 
+ \begin{tabular}{l l}
+$\delta$ & displacement\\
+$F$ & force\\
+$L$ & length\\
+$A$ & cross sectional area\\
+$E$ & Young's modulus\\
+\end{tabular}
+
+\newpage
+\section{Introduction}
+Introduction presents the significance of the experiment and explains the aims and objectives.
+\section{Theory and Background}
+In this section, you explain the scientific background of the experiment. Please cite the relevant references when you present theories, equations, etc. For further details about correct format of equations and symbols, see IC Aero Report Style Guide.
+
+\section{Methodology}
+You should describe the apparatus/procedures of the experiment in past tense.
+
+\section{Results and Discussions}
+Results and discussions is the main part of the report in which key findings are presented in graphs and tables and discussed. It is very important to refer to all figures and tables in the text. A number of graphs and tables without relevant individual explanation cannot be considered as an acceptable results section. You should quantitatively analyse errors and uncertainties in this section.
+\subsection{Graphs}
+Graphs should be clear and readable with a caption and figure number below. For further details about graphs, see IC Aero Report Style Guide.
+\begin{figure}[htb]
+\centering
+\includegraphics[width=8cm]{graph_sample.eps}
+\caption{Load vs. displacement}
+\label{Fig1}
+\end{figure}
+\subsection{Tables}
+Tables should be accompanied by a caption and table number above. For further details about tables and tabulation of data, see IC Aero Report Style Guide.
+\begin{table}[htb]
+\centering 
+\caption[]{Load vs. displacement}
+\label{Table1}
+ \begin{tabular}{|l|l|l|}
+\hline
+displacement (mm)&Theoretical load (KN) &Experimental load (KN)\\
+ \hline
+100.&000.0&0.0\\
+ \hline
+100.025 &3.0 &3.3\\
+ \hline
+100.050 &6.0 &6.0\\
+ \hline
+100.075	&9.0 &8.7\\
+\hline
+100.100	&12.0 &12.0\\
+\hline
+\end{tabular}
+ \end{table}
+\subsection{Equations}
+Equations should be centered and numbered in the right end of the line. For further details about equations, symbols and units, see IC Aero Report Style Guide.
+\begin{equation}
+ \delta=\frac{FL}{AE}
+ \end{equation}
+
+\section{Conclusions}
+Here, you draw conclusions based on the presented results. In conclusions, you should discuss the success of the experiment and address aims and objectives of the experiment
+
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{References}
+ \bibitem{} Please use Vancouver referencing style for all references (see IC Aero Report Style Guide).
+\end{thebibliography}
+
+\addcontentsline{toc}{section}{Appendix}
+\section*{Appendix}
+Appendix include supporting information such as raw data, additional calculations, etc.
+\end{document}
+

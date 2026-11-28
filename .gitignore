@@ -216,3 +216,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# LATEX
+
+*.aux 
+*.bcf
+*.fdb_latexmk
+*.fls
+*.log 
+*.out
+*.xlsx#
+*.docx#
+
