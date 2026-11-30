@@ -2,13 +2,9 @@
 import numpy as np
 
 #Function that calculates Landing and Takeoff
-def calcLTO(eiVec,fuelFlowVec):
+def calcLTO(eiVec,fuelFlowVec, deltaT_LTO):
     #The order for vector inputs are:
     #Approach, Taxi, Takeoff, Landing
-
-    #ICAO Standards in minutes and need to turn them into seconds cuz fuelFlowVec is based on kg/s
-    deltaT_LTO = np.array([4, 26, 0.7, 2.2])
-    deltaT_LTO = [60*deltaT_LTO]
 
     #Vector of fuel burned in each stage
     fuelBurnedVec = deltaT_LTO * fuelFlowVec
@@ -43,17 +39,16 @@ def cruiseMission(origin,destination,mach):
 
 #Function for kg of fuel burned, breguet range equations, Assuming max takeoff weight
 #Assume using Jet-A1
-def cruiseFuel(LDratio,distance,massInit):
+def cruiseFuel(LDratio,distance,emptyWeight,takeoffWeight,landingWeight):
     LHV = 44.1 # lower heating value, MJ/kg, assumed
     eta0 = 0.3 # Engine efficiency assumed
     g = 9.81
 
-    exponent = -(g * distance*1000) / (LDratio * LHV*1000000 * eta0)
-    massFin = massInit * np.exp(exponent)
+    tempA = np.exp(g * distance*1000) / (LDratio * LHV*1000000 * eta0) - 1
 
-    totalFuelBurned = massInit - massFin
+    cruiseFuelBurned = (tempA / (1-0.1*tempA)) * (emptyWeight + 0.1*takeoffWeight + 1.1*landingWeight)
 
-    return totalFuelBurned
+    return cruiseFuelBurned
 
 def avgFuelFlow(time, burnedFuel):
     #time is in seconds while burnedFuel is in tons

@@ -40,3 +40,7 @@ def calcWaypoints(start, end, N):
     coords = coords * 180 / np.pi
 
     return coords
+
+def calc_burden(vv, air, molarMass):
+
+    ...
