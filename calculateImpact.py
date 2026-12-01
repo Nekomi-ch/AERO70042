@@ -39,12 +39,24 @@ def cruiseMission(origin,destination,mach):
 
 #Function for kg of fuel burned, breguet range equations, Assuming max takeoff weight
 #Assume using Jet-A1
-def cruiseFuel(LDratio,distance,emptyWeight,takeoffWeight,landingWeight):
+def cruiseFuel(LDratio, distance, massInit):
     LHV = 44.1 # lower heating value, MJ/kg, assumed
     eta0 = 0.3 # Engine efficiency assumed
     g = 9.81
 
-    tempA = np.exp(g * distance*1000) / (LDratio * LHV*1000000 * eta0) - 1
+    exponent = -(g * distance*1000) / (LDratio * LHV*1000000 * eta0)
+    massFin = massInit * np.exp(exponent)
+
+    totalFuelBurned = massInit - massFin
+    return totalFuelBurned
+
+#advanced
+def cruiseFuelA(LDratio,distance,emptyWeight,takeoffWeight,landingWeight):
+    LHV = 44.1 # lower heating value, MJ/kg, assumed
+    eta0 = 0.3 # Engine efficiency assumed
+    g = 9.81
+
+    tempA = np.exp((g * distance*1000) / (LDratio * LHV*1000000 * eta0)) - 1
 
     cruiseFuelBurned = (tempA / (1-0.1*tempA)) * (emptyWeight + 0.1*takeoffWeight + 1.1*landingWeight)
 
@@ -54,6 +66,14 @@ def avgFuelFlow(time, burnedFuel):
     #time is in seconds while burnedFuel is in tons
     avgFuelFlow = burnedFuel * 1000 / time
     return avgFuelFlow
+
+def NOxExtrap(fuelFlowData, EINOxData, inputFuelFlow):
+    slope, log_intercept = np.polyfit(np.log(fuelFlowData), np.log(EINOxData),1)
+
+    EINOx = np.exp(log_intercept + slope * np.log(inputFuelFlow))
+
+    return EINOx
+
 
 #Function using BFFM2 
 def NOxEI(eiSea, temperature, pressure, fuelFlowAlt):

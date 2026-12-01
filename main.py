@@ -5,11 +5,14 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 import pandas as pd
+import os
 
 from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
 from calculateImpact import cruiseFuel
+from calculateImpact import cruiseFuelA
 from calculateImpact import avgFuelFlow
+from calculateImpact import NOxExtrap
 
 from dividingEmissions import calcWaypoints
 
@@ -19,9 +22,13 @@ inputPath = sys.argv[1]
 #print(inputPath)
 
 #Output path 
-outputBasic = "Results_Basic/"
-outputAdvanced = "Results_Advanced/"
+outputBasic = "Results_Basic"
+outputAdvanced = "Results_Advanced"
 outputNumerical = "numerical.dat"
+
+os.makedirs(outputBasic, exist_ok = True)
+os.makedirs(outputAdvanced, exist_ok = True)
+
 
 #------------------------
 # Plane Data
@@ -42,6 +49,7 @@ passengers = 206
 passengerLoadFact = 0.8 #passenger load factor
 passengerWeight = 84 #kg
 cruiseAlt = 34000 #ft Assumed from old flight data
+fuelSulphurContent = 600 #ppm
 
 totalPassengerWeight = passengerWeight * passengerLoadFact * passengers / 1000 #tons
 emptyOperatingWeight = emptyWeight + totalPassengerWeight
@@ -63,19 +71,25 @@ EI_nnvPM_LTO = np.array([0.407, 3.25, 3.12, 4.01]) #number of particles * 10^14/
 # Calculations
 #------------------------
 
-fuelBurn_LTO = fuelFlow_LTO * deltaT_LTO #kg
+fuelBurn_LTO = np.multiply(fuelFlow_LTO , deltaT_LTO) #kg
 NOx_LTO = calcLTO(EI_NOx_LTO, fuelFlow_LTO, deltaT_LTO) #g 
 nvPM_LTO = calcLTO(EI_nvPM_LTO, fuelFlow_LTO, deltaT_LTO) #mg
 nnvPM_LTO = calcLTO(EI_nnvPM_LTO, fuelFlow_LTO, deltaT_LTO) #num * 10^14
 
-landingFuelWeight = (fuelBurn_LTO[0] + fuelBurn_LTO[1])/1000
-takeoffFuelWeight = (fuelBurn_LTO[2] + fuelBurn_LTO[3])/1000
+landingFuelWeight = (fuelBurn_LTO[0,0] + fuelBurn_LTO[0,1])/1000
+takeoffFuelWeight = (fuelBurn_LTO[0,2] + fuelBurn_LTO[0,3])/1000
 
 distance, time = cruiseMission(LHR,BOS,cruiseM) #distance in km, time in seconds
 
-cruieFuelBurned = cruiseFuel(cruiseLD, distance, emptyOperatingWeight, takeoffFuelWeight, landingFuelWeight) #Fuel Burned in Tons (Gg)
+cruiseFuelBurned = cruiseFuelA(cruiseLD, distance, emptyOperatingWeight, takeoffFuelWeight, landingFuelWeight) #Fuel Burned in Tons (Gg)
 avgFuelFlow = avgFuelFlow(time,cruiseFuelBurned) #Rate of Fuel burn in kg/s
+cruiseCO2 = cruiseFuelBurned * 3.16 * 1000 #kg
+cruiseH2O = cruiseFuelBurned * 1.24 * 1000 #kg
+cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #kg
+cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #kg
 
+cruiseEI_NOx = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, avgFuelFlow)
+print(cruiseEI_NOx)
 #points = calcWaypoints(LHR,BOS,100)
 
 #fig = plt.figure(figsize=(12, 6))
@@ -93,14 +107,19 @@ avgFuelFlow = avgFuelFlow(time,cruiseFuelBurned) #Rate of Fuel burn in kg/s
 #------------------------
 # .dat file
 #------------------------
-with open(outputNumerical, "w") as outputFile:
+with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     #LTO 
-    outputFile.write("LTO Emissions Type, Approach, Taxi, Takeoff, Landing\n")
-    outputFile.write("Fuel Burned (kg), " + np.array2string(fuelBurn_LTO, separator=",") + "\n")
-    outputFile.write("NOx (g), " + np.array2string(NOx_LTO, separator=",") + "\n")
-    outputFile.write("nvPM (mg), " + np.array2string(nvPM_LTO, separator=",") + "\n")
-    outputFile.write("nvPM (no * 10^14), " + np.array2string(nnvPM_LTO, separator=",") + "\n")
+    outputFile.write("LTO Emissions Type, Approach, Taxi, Takeoff, Landing, Total\n")
+    outputFile.write("Fuel Burned (kg), " + np.array2string(fuelBurn_LTO, separator=",")[2:-2] + "," + str(np.sum(fuelBurn_LTO)) + "\n")
+    outputFile.write("NOx (g), " + np.array2string(NOx_LTO, separator=",")[2:-2] + "," + str(np.sum(NOx_LTO)) + "\n")
+    outputFile.write("nvPM (mg), " + np.array2string(nvPM_LTO, separator=",")[2:-2] + "," + str(np.sum(nvPM_LTO)) + "\n")
+    outputFile.write("nvPM (no * 10^14), " + np.array2string(nnvPM_LTO, separator=",")[2:-2] + "," + str(np.sum(nnvPM_LTO)) + "\n")
     outputFile.write("\n")
 
-    #Total Fuel Burned
-    outputFile.write("Total Fuel Burned (Tons), " + str(totalFuelBurned) + "\n")
+    #Cruise Fuel Burned
+    outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned) + "\n")
+    outputFile.write("Cruise Fuel Flow (kg/s), " + str(avgFuelFlow) + "\n")
+    outputFile.write("Cruise CO2 (kg), " + str(cruiseCO2) + "\n")
+    outputFile.write("Cruise H2O (kg), " + str(cruiseH2O) + "\n")
+    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")
+    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4) + "\n")
