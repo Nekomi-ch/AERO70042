@@ -58,7 +58,7 @@ emptyOperatingWeight = emptyWeight + totalPassengerWeight
 LHR = np.array([51 + 28/60 + 39/3600, -(0 + 27/60 + 41/3600)])
 BOS = np.array([42 + 21/60 + 47/4600, -(71 + 0/60 + 23/3600)])
 
-#Approach, Taxi, Takeoff, Landing (AKA LTO cycle)
+#Approach, Taxi, Takeoff, Climbout (AKA LTO cycle)
 deltaT_LTO = np.array([4, 26, 0.7, 2.2]) #minutes
 deltaT_LTO = [60*deltaT_LTO] #Time in seconds
 
@@ -66,6 +66,7 @@ fuelFlow_LTO = np.array([0.279, 0.099, 1.023, 0.839]) #kg/s
 EI_NOx_LTO = np.array([10.79, 5.74, 28.88, 22.01]) #g/kg
 EI_nvPM_LTO = np.array([0.4, 2.7, 37.7, 31.4]) #mg/kg
 EI_nnvPM_LTO = np.array([0.407, 3.25, 3.12, 4.01]) #number of particles * 10^14/kg
+maxEI_nnvPM = 4.25
 
 #------------------------
 # Calculations
@@ -88,8 +89,11 @@ cruiseH2O = cruiseFuelBurned * 1.24 * 1000 #kg
 cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #kg
 cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #kg
 
-cruiseEI_NOx = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, avgFuelFlow)
-print(cruiseEI_NOx)
+#cruiseEI_NOx = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, avgFuelFlow)
+#print(cruiseEI_NOx)
+#cruiseNOx = cruiseFuelBurned * cruiseEI_NOx
+
+
 #points = calcWaypoints(LHR,BOS,100)
 
 #fig = plt.figure(figsize=(12, 6))
