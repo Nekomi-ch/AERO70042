@@ -101,3 +101,24 @@ def nvPMEI(eiMassSea, eiNumSea, temperature, pressure):
 
     eiNumCruise = eiMassCruise * eiNumSea / eiMassSea
     return eiMassCruise, eiNumCruise
+
+#Advanced method
+def MEEM(altitude, mach):
+    gamma = 1.4 #ratio of specific heats
+    OPR = 38.1 #operating pressure ratio (pi_00)
+    eta_comp = 0.88 #compressor efficiency
+    PI_alt = 0.95 #altitude pressure coeff.
+
+    #altitude in feet
+    if altitude < 36089:
+        temperatureAmb = 288.15 * (1- altitude/145442)
+        pressureAmb = 101325 * np.power((1- h/145442),5.255876)
+    else:
+        temperatureAmb = 288.15 * 0.751865
+        pressureAmb = 101325 * 0.223361 * np.exp(-(altitude - 36089) / 20806)
+
+    temperatureTot = temperatureAmb * (1 + (gamma - 1) * np.power(mach,2)/2)
+    pressureTot = pressureAmb * np.power((1 + (gamma - 1) * np.power(mach,2) / 2),gamma / (gamma-1))
+
+
+
