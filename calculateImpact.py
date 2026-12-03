@@ -62,12 +62,36 @@ def cruiseFuelA(LDratio,distance,emptyWeight,takeoffWeight,landingWeight):
 
     return cruiseFuelBurned
 
-def avgFuelFlow(time, burnedFuel):
-    #time is in seconds while burnedFuel is in tons
-    avgFuelFlow = burnedFuel * 1000 / time
-    return avgFuelFlow
 
 #Function using BFFM2 [TODO]
+def ambientConditions(altitude):
+    temperatureAmbGR = 288.15 #ground level
+    pressureAmbGR = 101325
+
+    #altitude in feet
+    if altitude < 36089:
+        temperatureAmb = temperatureAmbGR * (1- altitude/145442)
+        pressureAmb = pressureAmbGR * np.power((1- altitude/145442),5.255876)
+    else:
+        temperatureAmb = temperatureAmbGR * 0.751865
+        pressureAmb = pressureAmbGR * 0.223361 * np.exp(-(altitude - 36089) / 20806)
+
+    return temperatureAmb,pressureAmb
+
+def seaLevelFuelFlow(altitude, fuelflow, mach):
+    temperatureAmbGR = 288.15 #ground level
+    pressureAmbGR = 101325
+
+    temperatureAmb, pressureAmb = ambientConditions(altitude)
+
+    theta = temperatureAmb/temperatureAmbGR
+    delta = pressureAmb/pressureAmbGR
+    
+    fuelflowSea = fuelflow * np.power(theta,3.8) * np.exp(0.2 * np.power(mach,2)) / delta
+
+    return fuelflowSea
+
+#extrap in sea level
 def NOxExtrap(fuelFlowData, EINOxData, inputFuelFlow):
     slope, log_intercept = np.polyfit(np.log(fuelFlowData), np.log(EINOxData),1)
 
@@ -76,15 +100,14 @@ def NOxExtrap(fuelFlowData, EINOxData, inputFuelFlow):
 
     return EINOx
 
+def NOxEI(eiSea, altitude):
+    temperatureAmbGR = 288.15 #ground level
+    pressureAmbGR = 101325
 
-def NOxEI(eiSea, temperature, pressure, fuelFlowAlt):
-    #theta = Temp / Temp.amb 
-    #delta = pressure / Pressure_amb in Pascals
-    theta = temperature / 288.15 
-    delta = pressure / 101325 
+    temperatureAmb, pressureAmb = ambientConditions(altitude)
 
-    #original fuel flow at cruise down to sea level
-    fuelFlowSea = fuelFlowAlt * ((np.power(theta,3.8) / delta) * np.exp(0.2 * np.power(Mach,2)))
+    theta = temperatureAmb/temperatureAmbGR
+    delta = pressureAmb/pressureAmbGR
 
     #Emissions Indexes
     q = 0.00053 #From paper example calculation, but could be seen as 0, this is related to kg of H20 per kg of air
@@ -95,23 +118,14 @@ def NOxEI(eiSea, temperature, pressure, fuelFlowAlt):
     return eiCruise
 
 #Advanced method 
-def MEEM(altitude, mach, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM, fuelflow):
+def MEEM(altitude, mach, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM):
     gamma = 1.4 #ratio of specific heats
     OPR = 38.1 #operating pressure ratio (pi_00)
     eta_comp = 0.88 #compressor efficiency
     PI_alt = 0.95 #altitude pressure coeff.
     EF = 1.1 #fixed enrichment factor
 
-    temperatureAmbGR = 288.15 #ground level
-    pressureAmbGR = 101325
-
-    #altitude in feet
-    if altitude < 36089:
-        temperatureAmb = 288.15 * (1- altitude/145442)
-        pressureAmb = 101325 * np.power((1- h/145442),5.255876)
-    else:
-        temperatureAmb = 288.15 * 0.751865
-        pressureAmb = 101325 * 0.223361 * np.exp(-(altitude - 36089) / 20806)
+    temperatureAmb, pressureAmb = ambientConditions(altitude)
 
     temperatureTot = temperatureAmb * (1 + (gamma - 1) * np.power(mach,2)/2)
     pressureTot = pressureAmb * np.power((1 + (gamma - 1) * np.power(mach,2) / 2),gamma / (gamma-1))
@@ -127,7 +141,7 @@ def MEEM(altitude, mach, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM, fuelflow):
 
     #Thrust GR on LTO cycle (Approach, Idle, Takeoff Climb-out)
     thrustGR = np.array([0.3, 0.07, 1, 0.85])
-    thrustGR = np.array([0.3, 0.07, 1, 0.85, 0.925])
+    thrustGR2 = np.array([0.3, 0.07, 1, 0.85, 0.925])
 
     #Assuming that thrust proportional to fuel flow and 100% fuelflow for takeoff
     #for interpolation, EI_nvPM is max at takeoff so 4 point method is used
@@ -139,7 +153,7 @@ def MEEM(altitude, mach, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM, fuelflow):
     EI_nnvPM_LTO = np.append(EI_nnvPM_LTO, maxEI_nnvPM)
 
     EI_nvPMGR = np.interp(refThrustRatio, thrustGR, EI_nvPM_LTO)
-    EI_nnvPMGR = np.interp(refThrustRatio, thrustGR, EI_nnvPM_LTO)
+    EI_nnvPMGR = np.interp(refThrustRatio, thrustGR2, EI_nnvPM_LTO)
 
     EI_nvPM = EI_nvPMGR * np.power(pressure3/pressure3GR, 1.35) * np.power(EF,2.5)
     EI_nnvPM = EI_nvPM * EI_nnvPMGR / EI_nvPMGR

@@ -11,8 +11,11 @@ from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
 from calculateImpact import cruiseFuel
 from calculateImpact import cruiseFuelA
-from calculateImpact import avgFuelFlow
 from calculateImpact import NOxExtrap
+from calculateImpact import seaLevelFuelFlow
+from calculateImpact import NOxEI
+from calculateImpact import MEEM
+
 
 from dividingEmissions import calcWaypoints
 
@@ -82,17 +85,22 @@ takeoffFuelWeight = (fuelBurn_LTO[0,2] + fuelBurn_LTO[0,3])/1000
 
 distance, time = cruiseMission(LHR,BOS,cruiseM) #distance in km, time in seconds
 
+# Emissions during cruise of 1 flight
 cruiseFuelBurned = cruiseFuelA(cruiseLD, distance, emptyOperatingWeight, takeoffFuelWeight, landingFuelWeight) #Fuel Burned in Tons (Gg)
-avgFuelFlow = avgFuelFlow(time,cruiseFuelBurned) #Rate of Fuel burn in kg/s
-cruiseCO2 = cruiseFuelBurned * 3.16 * 1000 #kg
-cruiseH2O = cruiseFuelBurned * 1.24 * 1000 #kg
-cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #kg
-cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #kg
+cruiseCO2 = cruiseFuelBurned * 3.16 * 1000 #ton
+cruiseH2O = cruiseFuelBurned * 1.24 * 1000 #ton
+cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
+cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
 
-#cruiseEI_NOx = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, avgFuelFlow)
-#print(cruiseEI_NOx)
-#cruiseNOx = cruiseFuelBurned * cruiseEI_NOx
+fuelFlowAlt = cruiseFuelBurned * 1000 / time
+fuelFlowSea = seaLevelFuelFlow(cruiseAlt, fuelFlowAlt, cruiseM)
+EI_NOx_sea = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, fuelFlowSea)
+EI_NOx_cruise = NOxEI(EI_NOx_sea, cruiseAlt)
+cruiseNOx = cruiseFuelBurned * EI_NOx_cruise #kg
 
+EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
+cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
+cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
 #points = calcWaypoints(LHR,BOS,100)
 
@@ -122,8 +130,13 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
 
     #Cruise Fuel Burned
     outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned) + "\n")
-    outputFile.write("Cruise Fuel Flow (kg/s), " + str(avgFuelFlow) + "\n")
-    outputFile.write("Cruise CO2 (kg), " + str(cruiseCO2) + "\n")
-    outputFile.write("Cruise H2O (kg), " + str(cruiseH2O) + "\n")
-    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")
-    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4) + "\n")
+    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt) + "\n")
+    outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2) + "\n")
+    outputFile.write("Cruise H2O (ton), " + str(cruiseH2O) + "\n")
+    outputFile.write("Cruise SO4 (ton), " + str(cruiseSO2) + "\n")
+    outputFile.write("Cruise H2SO4 (ton), " + str(cruiseH2SO4) + "\n")
+    outputFile.write("Cruise NOx (kg), " + str(cruiseNOx) + "\n")
+    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM) + "\n")
+    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM) + "\n")
+
+
