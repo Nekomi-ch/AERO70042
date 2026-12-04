@@ -16,7 +16,6 @@ from calculateImpact import seaLevelFuelFlow
 from calculateImpact import NOxEI
 from calculateImpact import MEEM
 
-
 from dividingEmissions import calcWaypoints
 
 
@@ -72,7 +71,7 @@ EI_nnvPM_LTO = np.array([0.407, 3.25, 3.12, 4.01]) #number of particles * 10^14/
 maxEI_nnvPM = 4.25
 
 #------------------------
-# Calculations
+# Calculations (Part 1)
 #------------------------
 
 fuelBurn_LTO = np.multiply(fuelFlow_LTO , deltaT_LTO) #kg
@@ -102,18 +101,15 @@ EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM
 cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
 cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
-#points = calcWaypoints(LHR,BOS,100)
+#------------------------
+# Calculations (Part 2)
+#------------------------
 
-#fig = plt.figure(figsize=(12, 6))
-#ax = plt.axes(projection=ccrs.PlateCarree())
-#ax.set_global() 
+#Yearly emissions of NOx (Assuming 2 flight daily for whole year)
+yearlyNOx = 4 * 365.25 * cruiseNOx
+print(yearlyNOx)
 
-#ax.add_feature(cfeature.COASTLINE, linewidth=0.5)
 
-#for i in range(100):
-#    ax.plot(points[i,1], points[i,0], marker="x", color="red", markersize=3, transform=ccrs.PlateCarree())
-
-#plt.savefig("world_map_coords.png", dpi=200)
 
 
 #------------------------

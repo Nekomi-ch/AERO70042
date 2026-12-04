@@ -44,3 +44,8 @@ def calcWaypoints(start, end, N):
 def calc_burden(vv, air, molarMass):
 
     ...
+
+def calcColumn(filePath, species):
+    ds = xr.open_dataset(filePath)
+
+    

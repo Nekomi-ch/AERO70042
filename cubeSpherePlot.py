@@ -40,4 +40,6 @@ def plot_sfc_cs(grid_data,plot_data,label: str = 'Data'):
     cb.set_label(label)
     ax.coastlines()
 
+    plt.savefig("test.png", dpi=300, bbox_inches="tight")
+
     return f, ax, im_vec, cb
