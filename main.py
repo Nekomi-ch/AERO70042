@@ -18,6 +18,8 @@ from calculateImpact import MEEM
 
 from dividingEmissions import calcWaypoints
 
+from contrails import netCooling
+
 
 # Getting input path
 inputPath = sys.argv[1]
@@ -109,13 +111,22 @@ cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 yearlyNOx = 4 * 365.25 * cruiseNOx
 print(yearlyNOx)
 
+#------------------------
+# Calculations (Part 3)
+#------------------------
 
-
+coolingPercent = netCooling(inputPath)
+heatingPercent = 100 - coolingPercent
 
 #------------------------
 # .dat file
 #------------------------
 with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("--------------------Per Flight Numbers---------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+
     #LTO 
     outputFile.write("LTO Emissions Type, Approach, Taxi, Takeoff, Landing, Total\n")
     outputFile.write("Fuel Burned (kg), " + np.array2string(fuelBurn_LTO, separator=",")[2:-2] + "," + str(np.sum(fuelBurn_LTO)) + "\n")
@@ -134,5 +145,13 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("Cruise NOx (kg), " + str(cruiseNOx) + "\n")
     outputFile.write("Cruise nvPM (g), " + str(cruisenvPM) + "\n")
     outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM) + "\n")
+    outputFile.write("\n")
 
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("-------------------------Contrails-------------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+
+    outputFile.write("Net Cooling Contrail (%), " + str(coolingPercent) + "\n")
+    outputFile.write("Net Heating Contrail (%), " + str(heatingPercent) + "\n")
 

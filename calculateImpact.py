@@ -63,7 +63,7 @@ def cruiseFuelA(LDratio,distance,emptyWeight,takeoffWeight,landingWeight):
     return cruiseFuelBurned
 
 
-#Function using BFFM2 [TODO]
+#Function using BFFM2
 def ambientConditions(altitude):
     temperatureAmbGR = 288.15 #ground level
     pressureAmbGR = 101325
