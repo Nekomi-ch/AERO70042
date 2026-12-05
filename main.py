@@ -12,6 +12,7 @@ from calculateImpact import cruiseMission
 from calculateImpact import cruiseFuel
 from calculateImpact import cruiseFuelA
 from calculateImpact import NOxExtrap
+from calculateImpact import nvPMExtrap
 from calculateImpact import seaLevelFuelFlow
 from calculateImpact import NOxEI
 from calculateImpact import MEEM
@@ -99,9 +100,20 @@ EI_NOx_sea = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, fuelFlowSea)
 EI_NOx_cruise = NOxEI(EI_NOx_sea, cruiseAlt)
 cruiseNOx = cruiseFuelBurned * EI_NOx_cruise #kg
 
+EI_nvPM_sea = nvPMExtrap(fuelFlow_LTO, EI_nvPM_LTO, fuelFlowSea)
+EI_nnvPM_sea = nvPMExtrap(fuelFlow_LTO, EI_nnvPM_LTO, fuelFlowSea)
+EI_nvPM_cruise = NOxEI(EI_nvPM_sea, cruiseAlt)
+EI_nnvPM_cruise = NOxEI(EI_nnvPM_sea, cruiseAlt)
+cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #kg
+cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #kg
+
+#------------------------
+# Calculations (Part 1 Advanced)
+#------------------------
+
 EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
-cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
-cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
+cruisenvPMa = cruiseFuelBurned * EI_nvPM_cruise #g 
+cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
 #------------------------
 # Calculations (Part 2)

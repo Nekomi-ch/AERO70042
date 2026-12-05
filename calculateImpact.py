@@ -117,6 +117,11 @@ def NOxEI(eiSea, altitude):
 
     return eiCruise
 
+def nvPMExtrap(fuelFlowData, nvPMData, inputFuelFlow):
+    EI_nvPM = np.interp(inputFuelFlow, fuelFlowData, nvPMData)
+    return EI_nvPM
+
+
 #Advanced method 
 def MEEM(altitude, mach, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM):
     gamma = 1.4 #ratio of specific heats

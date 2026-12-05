@@ -226,6 +226,8 @@ __marimo__/
 *.out
 *.xlsx#
 *.docx#
+*.bbl
+*.blg
 
 *.png
 *.dat
