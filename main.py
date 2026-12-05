@@ -6,6 +6,7 @@ import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 import pandas as pd
 import os
+import xarray as xr
 
 from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
@@ -136,10 +137,12 @@ with np.load(inputPath + "GC_Output/atlantic_data_v2.npz") as data:
     atlanticArrayO3 = data["mean_sfc_O3"]
     atlanticArrayPM = data["mean_sfc_PM"]
 
-diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * factor
-diffArrayPM = (atlanticArrayO3 - baseArrayO3) * factor
+diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * scalingFactor
+diffArrayPM = (atlanticArrayO3 - baseArrayO3) * scalingFactor
 
 plot_sfc_cs(gridData, diffArrayO3, outputBasic + "/Ozone.png")
+plot_sfc_cs(gridData, diffArrayPM, outputBasic + "/PM.png")
+
 
 
 #------------------------
