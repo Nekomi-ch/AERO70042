@@ -2,6 +2,7 @@ import xarray as xr
 import numpy as np
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
+
 def plot_sfc_cs(grid_data,plot_data,filepath, label: str = 'Data'):
     # grid_data should be an xarray dataset, and can be created by running
     # grid_data = xr.open_dataset('GC_Output/c48_grid.nc')
@@ -43,3 +44,5 @@ def plot_sfc_cs(grid_data,plot_data,filepath, label: str = 'Data'):
     plt.savefig(filepath, dpi=300, bbox_inches="tight")
 
     return f, ax, im_vec, cb
+
+

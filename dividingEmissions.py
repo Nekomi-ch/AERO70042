@@ -1,4 +1,8 @@
 import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 
 def calcWaypoints(start, end, N):
     #Turn them into phi and lambdas (phi: N to S)
@@ -41,11 +45,37 @@ def calcWaypoints(start, end, N):
 
     return coords
 
-def calc_burden(vv, air, molarMass):
+def plotFuelburn(n, coords, fuelArray, filepath):
+    lats = coords[:,0]
+    lons = coords[:,1]
 
-    ...
+    points = np.array([lons, lats]).T.reshape(-1, 1, 2)
+    segments = np.concatenate([points[:-1], points[1:]], axis=1)
 
-def calcColumn(filePath, species):
-    ds = xr.open_dataset(filePath)
+    fig = plt.figure(figsize=(10, 5))
+    ax = plt.axes(projection=ccrs.PlateCarree())
+    ax.set_global()
+    ax.add_feature(cfeature.COASTLINE)
+    #ax.add_feature(cfeature.BORDERS, linestyle=":")
+    #ax.add_feature(cfeature.LAND, facecolor="lightgray")
+    #ax.add_feature(cfeature.OCEAN, facecolor="lightblue")
 
+    lc = LineCollection(
+        segments,
+        cmap="viridis",
+        transform=ccrs.PlateCarree(),
+        linewidth=3,
+    )
+
+    # Colour each segment by the average of its two endpoint values
+    lc.set_array((fuelArray[:-1] + fuelArray[1:]) / 2)
     
+    line = ax.add_collection(lc)
+    cbar = plt.colorbar(line, ax=ax, orientation="vertical", pad=0.02, shrink=0.8)
+    cbar.set_label("Data value")
+    
+    plt.title("Line coloured by data value")
+    plt.tight_layout()
+    #plt.show()
+
+    plt.savefig(filepath, dpi=300, bbox_inches="tight")

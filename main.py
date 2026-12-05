@@ -19,6 +19,7 @@ from calculateImpact import NOxEI
 from calculateImpact import MEEM
 
 from dividingEmissions import calcWaypoints
+from dividingEmissions import plotFuelburn
 
 from cubeSpherePlot import plot_sfc_cs
 
@@ -76,6 +77,9 @@ EI_nvPM_LTO = np.array([0.4, 2.7, 37.7, 31.4]) #mg/kg
 EI_nnvPM_LTO = np.array([0.407, 3.25, 3.12, 4.01]) #number of particles * 10^14/kg
 maxEI_nnvPM = 4.25
 
+N = 100
+lineCoords = calcWaypoints(BOS,LHR,N)
+
 #------------------------
 # Calculations (Part 1)
 #------------------------
@@ -122,6 +126,12 @@ cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 # Calculations (Part 2)
 #------------------------
 
+#fuelburn
+yearlyFuel = cruiseFuelBurned * 365 * 4
+fuelData = np.full(N,yearlyFuel/N)
+
+plotFuelburn(N, lineCoords, fuelData, outputBasic + "/Fuelburn.png")
+
 #Yearly emissions of NOx (Assuming 2 flight daily for whole year)
 yearlyNOx = 4 * 365.25 * cruiseNOx
 scalingFactor = yearlyNOx / (28.1 * 1000000)
@@ -138,12 +148,10 @@ with np.load(inputPath + "GC_Output/atlantic_data_v2.npz") as data:
     atlanticArrayPM = data["mean_sfc_PM"]
 
 diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * scalingFactor
-diffArrayPM = (atlanticArrayO3 - baseArrayO3) * scalingFactor
+diffArrayPM = (atlanticArrayPM - baseArrayPM) * scalingFactor
 
 plot_sfc_cs(gridData, diffArrayO3, outputBasic + "/Ozone.png")
 plot_sfc_cs(gridData, diffArrayPM, outputBasic + "/PM.png")
-
-
 
 #------------------------
 # Calculations (Part 3)
