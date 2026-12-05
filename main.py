@@ -19,6 +19,8 @@ from calculateImpact import MEEM
 
 from dividingEmissions import calcWaypoints
 
+from cubeSpherePlot import plot_sfc_cs
+
 from contrails import netCooling
 
 
@@ -121,7 +123,24 @@ cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
 #Yearly emissions of NOx (Assuming 2 flight daily for whole year)
 yearlyNOx = 4 * 365.25 * cruiseNOx
-print(yearlyNOx)
+scalingFactor = yearlyNOx / (28.1 * 1000000)
+
+#grid for coords
+gridData = xr.open_dataset(inputPath + "GC_Output/c48_grid.nc4")
+
+with np.load(inputPath + "GC_Output/base_data_v2.npz") as data:
+    baseArrayO3 = data["mean_sfc_O3"]
+    baseArrayPM = data["mean_sfc_PM"]
+
+with np.load(inputPath + "GC_Output/atlantic_data_v2.npz") as data:
+    atlanticArrayO3 = data["mean_sfc_O3"]
+    atlanticArrayPM = data["mean_sfc_PM"]
+
+diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * factor
+diffArrayPM = (atlanticArrayO3 - baseArrayO3) * factor
+
+plot_sfc_cs(gridData, diffArrayO3, outputBasic + "/Ozone.png")
+
 
 #------------------------
 # Calculations (Part 3)

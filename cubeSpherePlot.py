@@ -2,7 +2,7 @@ import xarray as xr
 import numpy as np
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
-def plot_sfc_cs(grid_data,plot_data,label: str = 'Data'):
+def plot_sfc_cs(grid_data,plot_data,filepath, label: str = 'Data'):
     # grid_data should be an xarray dataset, and can be created by running
     # grid_data = xr.open_dataset('GC_Output/c48_grid.nc')
     # plot_data must have dimensions [6, N, N] where N is the resolution of
@@ -40,6 +40,6 @@ def plot_sfc_cs(grid_data,plot_data,label: str = 'Data'):
     cb.set_label(label)
     ax.coastlines()
 
-    plt.savefig("test.png", dpi=300, bbox_inches="tight")
+    plt.savefig(filepath, dpi=300, bbox_inches="tight")
 
     return f, ax, im_vec, cb
