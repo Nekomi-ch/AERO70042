@@ -21,6 +21,7 @@ from calculateImpact import MEEM
 from dividingEmissions import calcWaypoints
 from dividingEmissions import plotFuelburn
 
+
 from cubeSpherePlot import plot_sfc_cs
 
 from contrails import netCooling
@@ -110,6 +111,7 @@ cruiseNOx = cruiseFuelBurned * EI_NOx_cruise #kg
 EI_nvPM_sea = nvPMExtrap(fuelFlow_LTO, EI_nvPM_LTO, fuelFlowSea)
 EI_nnvPM_sea = nvPMExtrap(fuelFlow_LTO, EI_nnvPM_LTO, fuelFlowSea)
 EI_nvPM_cruise = NOxEI(EI_nvPM_sea, cruiseAlt)
+
 EI_nnvPM_cruise = NOxEI(EI_nnvPM_sea, cruiseAlt)
 cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #kg
 cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #kg
@@ -117,6 +119,8 @@ cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #kg
 #------------------------
 # Calculations (Part 1 Advanced)
 #------------------------
+
+# Setting up array for dividing emissions
 
 EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
 cruisenvPMa = cruiseFuelBurned * EI_nvPM_cruise #g 
@@ -142,16 +146,24 @@ gridData = xr.open_dataset(inputPath + "GC_Output/c48_grid.nc4")
 with np.load(inputPath + "GC_Output/base_data_v2.npz") as data:
     baseArrayO3 = data["mean_sfc_O3"]
     baseArrayPM = data["mean_sfc_PM"]
+    baseArrayGlobalO3 = data["mean_global_O3"]
+
 
 with np.load(inputPath + "GC_Output/atlantic_data_v2.npz") as data:
     atlanticArrayO3 = data["mean_sfc_O3"]
     atlanticArrayPM = data["mean_sfc_PM"]
+    atlanticArrayGlobalO3 = data["mean_global_O3"]
 
 diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * scalingFactor
 diffArrayPM = (atlanticArrayPM - baseArrayPM) * scalingFactor
+diffArrayGlobalO3 = (atlanticArrayGlobalO3 - baseArrayGlobalO3) * scalingFactor
 
 plot_sfc_cs(gridData, diffArrayO3, outputBasic + "/Ozone.png")
 plot_sfc_cs(gridData, diffArrayPM, outputBasic + "/PM.png")
+
+#Change in ozone
+totalOzoneChange = np.sum(diffArrayGlobalO3)
+totalOzoneChange = totalOzoneChange / np.power(10,3) #change to tons
 
 #------------------------
 # Calculations (Part 3)
@@ -190,10 +202,36 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("\n")
 
     outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("---------------------Per Year Numbers----------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+
+    #LTO ton 
+    outputFile.write("LTO Emissions Type, Approach, Taxi, Takeoff, Landing, Total\n")
+    outputFile.write("Fuel Burned (kg), " + np.array2string(fuelBurn_LTO * 365.25 * 4, separator=",")[2:-2] + "," + str(np.sum(fuelBurn_LTO)) + "\n")
+    outputFile.write("NOx (g), " + np.array2string(NOx_LTO * 365.25 * 4, separator=",")[2:-2] + "," + str(np.sum(NOx_LTO)) + "\n")
+    outputFile.write("nvPM (mg), " + np.array2string(nvPM_LTO * 365.25 * 4, separator=",")[2:-2] + "," + str(np.sum(nvPM_LTO)) + "\n")
+    outputFile.write("nvPM (no * 10^14), " + np.array2string(nnvPM_LTO * 365.25 * 4, separator=",")[2:-2] + "," + str(np.sum(nnvPM_LTO)) + "\n")
+    outputFile.write("\n")
+
+    #Cruise Fuel Burned
+    outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned * 365.25 * 4 ) + "\n")
+    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt * 365.25 * 4) + "\n")
+    outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2 * 365.25 * 4) + "\n")
+    outputFile.write("Cruise H2O (ton), " + str(cruiseH2O * 365.25 * 4) + "\n")
+    outputFile.write("Cruise SO4 (ton), " + str(cruiseSO2 * 365.25 * 4) + "\n")
+    outputFile.write("Cruise H2SO4 (ton), " + str(cruiseH2SO4 * 365.25 * 4) + "\n")
+    outputFile.write("Cruise NOx (kg), " + str(cruiseNOx * 365.25 * 4) + "\n")
+    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM * 365.25 * 4) + "\n")
+    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM * 365.25 * 4) + "\n")
+    outputFile.write("Total Ozone Change (ton), " + str(totalOzoneChange) + "\n")
+    outputFile.write("\n")
+
+
+    outputFile.write("-----------------------------------------------------------\n")
     outputFile.write("-------------------------Contrails-------------------------\n")
     outputFile.write("-----------------------------------------------------------\n")
     outputFile.write("\n")
 
     outputFile.write("Net Cooling Contrail (%), " + str(coolingPercent) + "\n")
     outputFile.write("Net Heating Contrail (%), " + str(heatingPercent) + "\n")
-
