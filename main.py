@@ -185,8 +185,8 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("Cruise SO4 (ton), " + str(cruiseSO2) + "\n")
     outputFile.write("Cruise H2SO4 (ton), " + str(cruiseH2SO4) + "\n")
     outputFile.write("Cruise NOx (kg), " + str(cruiseNOx) + "\n")
-    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM) + "\n")
-    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM) + "\n")
+    outputFile.write("Cruise nvPM (g), " + str(cruisenvPMa) + "\n")
+    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPMa) + "\n")
     outputFile.write("\n")
 
     outputFile.write("-----------------------------------------------------------\n")

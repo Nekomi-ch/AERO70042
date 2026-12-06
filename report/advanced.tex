@@ -2,4 +2,44 @@
 
 \subsection{Mission Emissions Estimation Methodology (MEEM)}
 
-To better model non-volatile particulate matter during cruise, MEEM method is adapted. \cite{MEEM}
+To better model non-volatile particulate matter (nvPM) during cruise, MEEM method is adapted. \cite{meem} 
+This is an more accurate estimation compared to the basic method, consisting of an adaptation of Boeing Fuel Flow Method 2 (BFFM2). \cite{bffm2}
+In which, the method for nitrogen oxides (NOx) was used, but instead of modeling the relation between fuel flow during the landing-and-take-off (LTO) cycle
+and NOx being a log-log relationship, it uses a linear approach instead for modeling nvPM, which is the same for the interpolation step for MEEM.
+
+The method requires quantities, in which some are known such as operating pressure ratio and ratio of specific heats of air.
+However, there are a few assumptions that have to be made in order to fulfill variables mentioned in the literature, in which estimate values are also given. \cite{meem}
+Compressor efficiency of the engine $\eta_{comp}$ is not known, both due to it being proprietary data and changes depending on operating conditions. 
+While an altitude pressure coefficient $\Pi_{alt}$ which is a factor to deal with engine intake pressure and temperature changes in altitude,
+also depends heavily on operating conditions. 
+Hence, estimated values were provided and used, being $\eta_{comp} = 0.88$ and $\Pi_{alt} = 0.95$ respectively.
+There is also a fixed enrichment factor $EF$ set to $1.1$ to account for richer combustor conditions at altitude compared to testing values which is on ground conditions.
+
+According to International Civil Aviation Organization (ICAO), the LTO cycle data is based on thrust setting percentages. \cite{icao2008annex} 
+Hence, interpolation step is based on a thrust ratio, and fuel flow data is not needed. 
+While peak emissions index for mass $EI_{mass}$ occurs during takeoff at 100\% thrust setting, 
+emissions index for number of particles $EI_{num}$ isn't according to ICAO's Aircraft Engine Emissions Databank. \cite{databank}
+So a four-point linear interpolation model is used for $EI_{mass}$ while a five-point one is used for $EI_{num}$. 
+With peak value being at 92.5\% thrust, same as literature provided. \cite{meem}
+
+Assuming that the altitude during cruise remains the same, being 34000 \si{ft}, an average taken from historical flight data. \cite{flightradar}
+The advanced MEEM model provided an increase in both kinds of nvPM metrics shown in Table \ref{tab:meem}, in a rate almost doubling. 
+This shows that the previous basic method's original purpose of measuring NOx is not suitable for dealing with nvPM.
+
+\begin{table}[htb]
+	\caption{Difference of nvPM emissions during cruise on each flight}\label{tab:meem}
+	\begin{center}
+		\begin{tabular}[c]{|l|l|l|}
+			\hline
+			Method & nvPM (g) & nvPM (\# $\times 10^{17}$)\\
+			\hline
+			Basic (BFFM2) & 317.5 & 40.6\\
+			Advanced (MEEM) & 541.0 & 73.2\\	
+			\hline
+			Percentage Increase (\%) & 70.4 & 80.2\\
+			\hline
+		\end{tabular}
+	\end{center}
+\end{table}
+
+\subsection{Cruise Climb Modeling}
