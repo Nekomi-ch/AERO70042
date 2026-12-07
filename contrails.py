@@ -31,3 +31,17 @@ def netCooling(inputPath):
     coolPercent = (cool / count) * 100
     
     return coolPercent
+
+def totEF(inputPath):
+    months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+    totalEF = 0
+
+    for i in months:
+        filepath = inputPath + "QAEI_Contrails/ATLANTIC_" + i + ".npz"
+
+        with np.load(filepath) as data:
+            efArray = data["ef"]
+            totalEF += np.sum(efArray)
+
+    return totalEF
+    

@@ -21,10 +21,10 @@ from calculateImpact import MEEM
 from dividingEmissions import calcWaypoints
 from dividingEmissions import plotFuelburn
 
-
 from cubeSpherePlot import plot_sfc_cs
 
 from contrails import netCooling
+from contrails import totEF
 
 
 # Getting input path
@@ -171,6 +171,49 @@ totalOzoneChange = totalOzoneChange / np.power(10,3) #change to tons
 
 coolingPercent = netCooling(inputPath)
 heatingPercent = 100 - coolingPercent
+totalEF = totEF(inputPath)
+
+#------------------------
+# Calculations (Part 4)
+#------------------------
+
+#using GWP100
+tCO2eq_CO2 = cruiseCO2 * 365.25 * 4
+
+tCO2eq_NOx = cruiseNOx * 365.25 * 4 * 114 / 1000
+
+eta_contrail = 0.42
+AGWP100_CO2 = 8.8 / np.power(10,14)
+
+tCO2eq_con = totalEF * eta_contrail / (AGWP100_CO2 * 510 * np.power(10,12) * 365.25 * 24 * 3600)
+
+#mortalities
+popData = xr.open_dataset(inputPath + "GC_Output/Population_2015_c48.nc")
+popGrid = popData["pop"].values[0,:,:,:]
+allMortGrid = popGrid * 0.65 * 0.007 #over 30, all-cause-mortality
+allRespGrid = popGrid * 490 / 1000000 #over 30, all-cause-mortality
+
+mortGridPM = allMortGrid * (np.power(1.01,diffArrayPM) - 1)
+#mortGridPM = allMortGrid * (1.01 * np.exp(diffArrayPM/1000) - 1)
+mortGridO3 = allRespGrid * (np.power(1.14,diffArrayO3*100000000) - 1)
+
+totMortPM = np.sum(mortGridPM)
+totMortO3 = np.sum(mortGridO3)
+
+#Costs, Use Q3 numbers for 06 and 26
+VSL_US06 = 7.4 * np.power(10,6)
+VSL_US26 = VSL_US06 * np.power((71909 / 54886), 0.7) * (134020/84.468)
+
+SCC = 256 #per ton
+
+cost_CO2 = tCO2eq_CO2 * SCC 
+cost_NOx = tCO2eq_NOx * SCC
+cost_con = tCO2eq_con * SCC
+
+cost_O3 = totMortO3 * VSL_US26
+cost_PM = totMortPM * VSL_US26
+
+costTotal = cost_CO2 + cost_NOx + cost_con + cost_O3 + cost_PM 
 
 #------------------------
 # .dat file
@@ -235,3 +278,35 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
 
     outputFile.write("Net Cooling Contrail (%), " + str(coolingPercent) + "\n")
     outputFile.write("Net Heating Contrail (%), " + str(heatingPercent) + "\n")
+    outputFile.write("\n")
+
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("----------------------Climate Impact-----------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+
+    outputFile.write("CO2 (GWP100 tCO2eq), " + str(tCO2eq_CO2) + "\n")
+    outputFile.write("NOx (GWP100 tCO2eq), " + str(tCO2eq_NOx) + "\n")
+    outputFile.write("Contrails (GWP100 tCO2eq), " + str(tCO2eq_con) + "\n")
+
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("------------------------Mortalities------------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+    
+    outputFile.write("Due to PM2.5, " + str(totMortPM) + "\n")
+    outputFile.write("Due to O3, " + str(totMortO3) + "\n")
+
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("----------------------------Cost---------------------------\n")
+    outputFile.write("-----------------------------------------------------------\n")
+    outputFile.write("\n")
+
+    outputFile.write("CO2 (USD), " + str(cost_CO2) + "\n")
+    outputFile.write("NOx (USD), " + str(cost_NOx) + "\n")
+    outputFile.write("Contrails (USD), " + str(cost_con) + "\n")
+    outputFile.write("PM2.5 (USD), " + str(cost_PM) + "\n")
+    outputFile.write("O3 (USD), " + str(cost_O3) + "\n")
+    outputFile.write("Total Cost, " + str(costTotal) + "\n")
+
+
