@@ -202,7 +202,7 @@ totMortO3 = np.sum(mortGridO3)
 
 #Costs, Use Q3 numbers for 06 and 26
 VSL_US06 = 7.4 * np.power(10,6)
-VSL_US26 = VSL_US06 * np.power((71909 / 54886), 0.7) * (134020/84.468)
+VSL_US26 = VSL_US06 * np.power((71909 / 54886), 0.7) * (134.020/84.468)
 
 SCC = 256 #per ton
 
