@@ -90,15 +90,15 @@ NOx_LTO = calcLTO(EI_NOx_LTO, fuelFlow_LTO, deltaT_LTO) #g
 nvPM_LTO = calcLTO(EI_nvPM_LTO, fuelFlow_LTO, deltaT_LTO) #mg
 nnvPM_LTO = calcLTO(EI_nnvPM_LTO, fuelFlow_LTO, deltaT_LTO) #num * 10^14
 
-landingFuelWeight = (fuelBurn_LTO[0,0] + fuelBurn_LTO[0,1])/1000
+landingFuelWeight = (fuelBurn_LTO[0,0] + fuelBurn_LTO[0,1])/1000 
 takeoffFuelWeight = (fuelBurn_LTO[0,2] + fuelBurn_LTO[0,3])/1000
 
 distance, time = cruiseMission(LHR,BOS,cruiseM) #distance in km, time in seconds
 
 # Emissions during cruise of 1 flight
-cruiseFuelBurned = cruiseFuelA(cruiseLD, distance, emptyOperatingWeight, takeoffFuelWeight, landingFuelWeight) #Fuel Burned in Tons (Gg)
-cruiseCO2 = cruiseFuelBurned * 3.16 * 1000 #ton
-cruiseH2O = cruiseFuelBurned * 1.24 * 1000 #ton
+cruiseFuelBurned = cruiseFuelA(cruiseLD, distance, emptyOperatingWeight, takeoffFuelWeight, landingFuelWeight) #Fuel Burned in Tons 
+cruiseCO2 = cruiseFuelBurned * 3.16 #ton
+cruiseH2O = cruiseFuelBurned * 1.24 #ton
 cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
 cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
 
@@ -182,10 +182,12 @@ tCO2eq_CO2 = cruiseCO2 * 365.25 * 4
 
 tCO2eq_NOx = cruiseNOx * 365.25 * 4 * 114 / 1000
 
-eta_contrail = 0.42
-AGWP100_CO2 = 8.8 / np.power(10,14)
+#eta_contrail = 0.42
+AGWP100_CO2 = 1.43 / np.power(10,13)
+AGWP100_con = totalEF * eta_contrail * 4/ (510 * np.power(10,12) * 365.25 * 24 * 3600 * 100)
+tCO2eq_con = AGWP100_con/AGWP100_CO2
 
-tCO2eq_con = totalEF * eta_contrail / (AGWP100_CO2 * 510 * np.power(10,12) * 365.25 * 24 * 3600)
+#tCO2eq_con = totalEF / (0.54 * np.power(10,11)) * 11
 
 #mortalities
 popData = xr.open_dataset(inputPath + "GC_Output/Population_2015_c48.nc")
@@ -237,8 +239,8 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt) + "\n")
     outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2) + "\n")
     outputFile.write("Cruise H2O (ton), " + str(cruiseH2O) + "\n")
-    outputFile.write("Cruise SO4 (ton), " + str(cruiseSO2) + "\n")
-    outputFile.write("Cruise H2SO4 (ton), " + str(cruiseH2SO4) + "\n")
+    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")
+    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4) + "\n")
     outputFile.write("Cruise NOx (kg), " + str(cruiseNOx) + "\n")
     outputFile.write("Cruise nvPM (g), " + str(cruisenvPMa) + "\n")
     outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPMa) + "\n")
@@ -258,12 +260,12 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("\n")
 
     #Cruise Fuel Burned
-    outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned * 365.25 * 4 ) + "\n")
+    outputFile.write("Cruise Fuel Burned (tons), " + str(cruiseFuelBurned * 365.25 * 4 ) + "\n")
     outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt * 365.25 * 4) + "\n")
     outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2 * 365.25 * 4) + "\n")
     outputFile.write("Cruise H2O (ton), " + str(cruiseH2O * 365.25 * 4) + "\n")
-    outputFile.write("Cruise SO4 (ton), " + str(cruiseSO2 * 365.25 * 4) + "\n")
-    outputFile.write("Cruise H2SO4 (ton), " + str(cruiseH2SO4 * 365.25 * 4) + "\n")
+    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2 * 365.25 * 4) + "\n")
+    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4 * 365.25 * 4) + "\n")
     outputFile.write("Cruise NOx (kg), " + str(cruiseNOx * 365.25 * 4) + "\n")
     outputFile.write("Cruise nvPM (g), " + str(cruisenvPM * 365.25 * 4) + "\n")
     outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM * 365.25 * 4) + "\n")
@@ -288,6 +290,7 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("CO2 (GWP100 tCO2eq), " + str(tCO2eq_CO2) + "\n")
     outputFile.write("NOx (GWP100 tCO2eq), " + str(tCO2eq_NOx) + "\n")
     outputFile.write("Contrails (GWP100 tCO2eq), " + str(tCO2eq_con) + "\n")
+    outputFile.write("\n")
 
     outputFile.write("-----------------------------------------------------------\n")
     outputFile.write("------------------------Mortalities------------------------\n")
@@ -296,6 +299,7 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     
     outputFile.write("Due to PM2.5, " + str(totMortPM) + "\n")
     outputFile.write("Due to O3, " + str(totMortO3) + "\n")
+    outputFile.write("\n")
 
     outputFile.write("-----------------------------------------------------------\n")
     outputFile.write("----------------------------Cost---------------------------\n")

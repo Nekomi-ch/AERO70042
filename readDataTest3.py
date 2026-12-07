@@ -6,7 +6,7 @@ import numpy as np
 inputPath = sys.argv[1]
 
 #npz file
-with np.load(inputPath + "QAEI_Contrails/ATLANTIC_01.npz") as data:
+with np.load(inputPath + "QAEI_Contrails/ATLANTIC_02.npz") as data:
     print(data.files)
     array = data["ef"]
     print(array)
