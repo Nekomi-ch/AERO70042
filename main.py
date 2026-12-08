@@ -42,7 +42,7 @@ outputNumerical = "numerical.dat"
 os.makedirs(outputBasic, exist_ok = True)
 os.makedirs(outputAdvanced, exist_ok = True)
 
-advancedMethod = False #boolean
+advancedMethod = True #boolean
 
 if advancedMethod:
     outputDir = outputAdvanced
