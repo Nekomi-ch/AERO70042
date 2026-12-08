@@ -152,11 +152,17 @@ if advancedMethod:
 
     dfAircraftMass = psOutput.dataframe.aircraft_mass
     aircraftMassArray = dfAircraftMass.to_numpy()
+
     dfFuelBurn = psOutput.dataframe.fuel_burn
     fuelBurnArray = dfFuelBurn.to_numpy()
+    fuelBurnArray = fuelBurnArray[:-1]
+
     dfFuelFlow = psOutput.dataframe.fuel_flow
     fuelFlowArray = dfFuelFlow.to_numpy()
+    fuelFlowArray = fuelFlowArray[:-1]
 
+    dfAlt = psOutput.dataframe.altitude_ft
+    altArray = dfAlt.to_numpy()
 
     cruiseFuelBurned = np.sum(fuelBurnArray) / 1000
     cruiseCO2 = cruiseFuelBurned * 3.16 #ton
@@ -164,15 +170,34 @@ if advancedMethod:
     cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
     cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
 
+    #for FuelBurn.png
     avgFuelFlow = np.sum(fuelBurnArray) / (3600 * 6 + 15 * 60)
-
     fuelDataArray = fuelBurnArray / ( distance/(N-1) * 0.0341)
     yearlyFuelDataArray = fuelDataArray * 365.25 * 2
-    
+
+    #looping through the metrics
+    fuelFlowSeaArray = np.zeros(N)
+    cruiseNOxArray = np.zeros(N)
+    cruisenvPMArray = np.zeros(N)
+    cruisennvPMArray = np.zeros(N)
+
+    for i in range(N-1):
+        fuelFlowSeaArray[i] = seaLevelFuelFlow(altArray[i], fuelFlowArray[i], cruiseM)
+        EI_NOx_sea = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, fuelFlowSeaArray[i])
+        EI_NOx_cruise = NOxEI(EI_NOx_sea, altArray[i])
+        EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(altArray[i], cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
+        cruiseNOxArray[i] = fuelBurnArray[i] * EI_NOx_cruise / 1000 #kg
+        cruisenvPMArray[i] = fuelBurnArray[i] * EI_nvPM_cruise / 1000#g 
+        cruisennvPMArray[i] = fuelBurnArray[i] * EI_nnvPM_cruise / 1000#10^17
+
+    cruiseNOx = np.sum(cruiseNOxArray)
+    cruisenvPM = np.sum(cruisenvPMArray)
+    cruisennvPM = np.sum(cruisennvPMArray)
+     
     # MEEM
-    EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
-    cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
-    cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
+    #EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
+    #cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
+    #cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
 #------------------------
 # Calculations (Part 2)
@@ -248,7 +273,6 @@ allMortGrid = popGrid * 0.65 * 0.007 #over 30, all-cause-mortality
 allRespGrid = popGrid * 490 / 1000000 #over 30, all-cause-mortality
 
 mortGridPM = allMortGrid * (np.power(1.01,diffArrayPM) - 1)
-#mortGridPM = allMortGrid * (1.01 * np.exp(diffArrayPM/1000) - 1)
 mortGridO3 = allRespGrid * (np.power(1.14,diffArrayO3*100000000) - 1)
 
 totMortPM = np.sum(mortGridPM)
