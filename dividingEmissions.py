@@ -72,9 +72,9 @@ def plotFuelburn(coords, fuelArray, filepath):
     
     line = ax.add_collection(lc)
     cbar = plt.colorbar(line, ax=ax, orientation="vertical", pad=0.02, shrink=0.8)
-    cbar.set_label("Data value")
+    cbar.set_label(r'Fuel Burn ($kg/km^2$)')
     
-    plt.title("Line coloured by data value")
+    plt.title("Fuel Burn During Flight")
     plt.tight_layout()
     #plt.show()
 

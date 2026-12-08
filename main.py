@@ -44,7 +44,7 @@ os.makedirs(outputAdvanced, exist_ok = True)
 #Professor if you reading this, there is no need to change every single variable with this setup. 
 #This is all you need to change to check output of the code
 advancedMethod = True #boolean
-sulphurFree = True #boolean
+sulphurFree = False #boolean
 
 if advancedMethod:
     outputDir = outputAdvanced

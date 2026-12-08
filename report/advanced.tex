@@ -42,4 +42,67 @@ This shows that the previous basic method's original purpose of measuring NOx is
 	\end{center}
 \end{table}
 
-\subsection{Cruise Climb Modeling}
+\subsection{Poll-Schumann Trajectory Model}
+
+The most notable flaw with the original method is that it assumes that the altitude during cruise stays constant. 
+In reality, the plane undergoes cruise climb as it loses weight through fuel burn, which helps to maximize efficiency, 
+it is even assumed in Breguet range equation used for rough calculation of fuel usage. 
+Taking previous flight data \cite{flightradar}, the flight from Boston to London increases it's altitude from 33000 ft to 35000 ft. 
+
+The Poll-Schumann Model \cite{poll2021estimation} takes further details into account, mainly the physical properties of an aircraft. 
+While complex, the Python package "pycontrails" provided a convenient function to generate a trajectory model for said aircraft route, 
+including being able to select the type of aircraft used, which in this case being a Boeing 321neo. 
+A day on 2019 has been chosen for this analysis with the flight leaving at 0900 UTC, while landing at 1518 UTC to match the time taken from the basic method,
+and also to match contrail data provided.
+
+This involves splitting the flight route determined by great circle navigation theory into many discrete points, each point labeled with Earth coordinates.
+A smooth linear cruise climb was taken between the beginning and end altitudes due to simplicity.
+100 was chosen for this model but could be done with more points, although this will hamper performance. 
+
+% Side by side figures 
+\begin{figure}[htb]
+\begin{minipage}[c]{0.45\linewidth}
+\includegraphics[width=\linewidth]{media/FuelburnBasic.png}
+\caption{Yearly Fuelburn with Basic Method}
+\label{fig:fuelburnB}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.45\linewidth}
+\includegraphics[width=\linewidth]{media/FuelburnAdvanced.png}
+\caption{Yearly Fuelburn with Poll-Schumann Method}
+\label{fig:fuelburnA}
+\end{minipage}%
+\end{figure}
+
+The package provides the change in fuel burn and fuel burn rate between each discrete point made throughout the flight, 
+with cruise climb modeled in, there is a visible decrease in the rate of fuel burn as the flight reaches it's destination. 
+Shown in Figure \ref{fig:fuelburnA}.
+The rate of fuel burn in the Poll-Schumann model is larger than the average rate of fuel burn that the basic method provides,
+even at the end of its journey. Which causes a 13.2 \% increase in yearly fuel burn.
+
+As altitude and rate of fuel burn changes throughout the flight, the emissions indices that are affected by it,
+such as NOx and nvPM will have to be discretized by the same manner as well, and processed at a point by point basis.
+In general with the increase in fuel burn, they do have a substantial increase as well. Shown in Table \ref{tab:change}, 
+it is more apparent in NOx due to the method is affected by atmospheric change, 
+while the large increase in nvPM is largely due to the affects of MEEM previously shown in Table \ref{tab:meem}.
+
+\begin{table}[htb]
+	\caption{Difference of emissions by method during cruise per flight}\label{tab:change}
+	\begin{center}
+		\begin{tabular}[c]{|l|l|l|l|}
+			\hline
+			Emission & Basic Method & Poll-Schumann + MEEM & Percentage Change (\%)\\
+			\hline
+			CO2 (ton) & 42.0 & 47.5 & 13.2 \\
+			H2O (ton) & 16.5 & 18.6 & 13.2 \\
+			SO4 (kg) & 15.6 & 17.7 & 13.2 \\
+			H2SO4 (kg) & 0.478 & 0.541 & 13.2 \\
+			\hline
+			NOx (kg) & 263 & 323 & 23.0 \\
+			nvPM (g) & 318 & 612 & 92.8 \\
+			nvPM (\# $\times 10^17$ ) & 40.6 & 82.9 & 104 \\
+			\hline
+		\end{tabular}
+	\end{center}
+\end{table}
+
