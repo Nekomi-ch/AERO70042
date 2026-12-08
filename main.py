@@ -9,6 +9,7 @@ import os
 import xarray as xr
 from pycontrails import Flight
 from pycontrails.datalib.ecmwf import ERA5
+from pycontrails.models.ps_model import PSFlight
 
 from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
@@ -137,9 +138,21 @@ if advancedMethod:
     latArray = lineCoords[:,0]
     lonArray = lineCoords[:,1]
     altArray = np.linspace(cruiseAltStart, cruiseAltEnd, N) #ft
-    timeArray = pd.date_range("2019-04-01 00:09:00", "2019-04-01 00:15:15", periods=N)
+    timeArray = pd.date_range("2019-04-01 09:00:00", "2019-04-01 15:15:00", periods=N)
     
     fl = Flight(longitude=lonArray, latitude=latArray, altitude_ft=altArray, time=timeArray, flight_id="1", attrs=attrs)
+
+    ps_model = PSFlight(
+        fill_low_altitude_with_isa_temperature=True,  # Estimate temperature using ISA
+        fill_low_altitude_with_zero_wind=True,  # Estimate airspeed by using groundspeed
+    ) #method
+
+    psOutput = ps_model.eval(fl)
+
+    dfAircraftMass = psOutput.dataframe.aircraft_mass
+    aircraftMassArray = dfAircraftMass.to_numpy()
+    fuelDataArray = -np.diff(aircraftMassArray) / ( distance/(N-1) * 0.0341)
+    yearlyFuelDataArray = fuelDataArray * 365.25 * 2
     
     # MEEM
     EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
@@ -151,10 +164,14 @@ if advancedMethod:
 #------------------------
 
 #fuelburn
-yearlyFuel = cruiseFuelBurned * 365 * 4
-fuelData = np.full(N,yearlyFuel/N)
+yearlyFuel = cruiseFuelBurned * 365 * 2 * 1000
+fuelData = np.full((N-1),yearlyFuel/((N-1) * (distance/(N-1)) * 0.0341)) # in kg/km^2, area = wingspan * distance flown
+#fuelData = np.append(0,fuelData)
 
-plotFuelburn(N, lineCoords, fuelData, outputDir + "/Fuelburn.png")
+if advancedMethod:
+    plotFuelburn(lineCoords, yearlyFuelDataArray, outputDir + "/Fuelburn.png")
+else:
+    plotFuelburn(lineCoords, fuelData, outputDir + "/Fuelburn.png")
 
 #Yearly emissions of NOx (Assuming 2 flight daily for whole year)
 yearlyNOx = 4 * 365.25 * cruiseNOx
@@ -198,13 +215,13 @@ totalEF = totEF(inputPath)
 #------------------------
 
 #using GWP100
-tCO2eq_CO2 = cruiseCO2 * 365.25 * 4
+tCO2eq_CO2 = cruiseCO2 * 365.25 * 2
 
-tCO2eq_NOx = cruiseNOx * 365.25 * 4 * 114 / 1000
+tCO2eq_NOx = cruiseNOx * 365.25 * 2 * 114 / 1000
 
 eta_contrail = 0.42
 AGWP100_CO2 = 1.43 / np.power(10,13)
-AGWP100_con = totalEF * eta_contrail * 4/ (510 * np.power(10,12) * 365.25 * 24 * 3600 * 100)
+AGWP100_con = totalEF * eta_contrail * 2/ (510 * np.power(10,12) * 365.25 * 24 * 3600 * 100)
 tCO2eq_con = AGWP100_con/AGWP100_CO2
 
 #tCO2eq_con = totalEF / (0.54 * np.power(10,11)) * 11
@@ -280,15 +297,15 @@ with open(outputDir + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("\n")
 
     #Cruise Fuel Burned
-    outputFile.write("Cruise Fuel Burned (tons), " + str(cruiseFuelBurned * 365.25 * 4 ) + "\n")
-    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt * 365.25 * 4) + "\n")
-    outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2 * 365.25 * 4) + "\n")
-    outputFile.write("Cruise H2O (ton), " + str(cruiseH2O * 365.25 * 4) + "\n")
-    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2 * 365.25 * 4) + "\n")
-    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4 * 365.25 * 4) + "\n")
-    outputFile.write("Cruise NOx (kg), " + str(cruiseNOx * 365.25 * 4) + "\n")
-    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM * 365.25 * 4) + "\n")
-    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM * 365.25 * 4) + "\n")
+    outputFile.write("Cruise Fuel Burned (tons), " + str(cruiseFuelBurned * 365.25 * 2 ) + "\n")
+    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt * 365.25 * 2) + "\n")
+    outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2 * 365.25 * 2) + "\n")
+    outputFile.write("Cruise H2O (ton), " + str(cruiseH2O * 365.25 * 2) + "\n")
+    outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2 * 365.25 * 2) + "\n")
+    outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4 * 365.25 * 2) + "\n")
+    outputFile.write("Cruise NOx (kg), " + str(cruiseNOx * 365.25 * 2) + "\n")
+    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM * 365.25 * 2) + "\n")
+    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM * 365.25 * 2) + "\n")
     outputFile.write("Total Ozone Change (ton), " + str(totalOzoneChange) + "\n")
     outputFile.write("\n")
 

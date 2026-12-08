@@ -45,7 +45,7 @@ def calcWaypoints(start, end, N):
 
     return coords
 
-def plotFuelburn(n, coords, fuelArray, filepath):
+def plotFuelburn(coords, fuelArray, filepath):
     lats = coords[:,0]
     lons = coords[:,1]
 
