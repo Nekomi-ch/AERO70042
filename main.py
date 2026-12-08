@@ -41,6 +41,13 @@ outputNumerical = "numerical.dat"
 os.makedirs(outputBasic, exist_ok = True)
 os.makedirs(outputAdvanced, exist_ok = True)
 
+advancedMethod = False #boolean
+
+if advancedMethod:
+    outputDir = outputAdvanced
+else:
+    outputDir = outputBasic
+
 
 #------------------------
 # Plane Data
@@ -86,7 +93,7 @@ N = 100
 lineCoords = calcWaypoints(BOS,LHR,N)
 
 #------------------------
-# Calculations (Part 1)
+# Calculations (Part 1) (Comment out when needed)
 #------------------------
 
 fuelBurn_LTO = np.multiply(fuelFlow_LTO , deltaT_LTO) #kg
@@ -124,19 +131,20 @@ cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #kg
 # Calculations (Part 1 Advanced)
 #------------------------
 
-# Poll-Schumann
-attrs = {"flight_id": "1", "aircraft_type": "A21N"}
-latArray = lineCoords[:,0]
-lonArray = lineCoords[:,1]
-altArray = np.linspace(cruiseAltStart, cruiseAltEnd, N) #ft
-timeArray = pd.date_range("2019-04-01 00:09:00", "2019-04-01 00:15:15", periods=N)
-
-fl = Flight(longitude=lonArray, latitude=latArray, altitude_ft=altArray, time=timeArray, flight_id="1", attrs=attrs)
-
-# MEEM
-EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
-cruisenvPMa = cruiseFuelBurned * EI_nvPM_cruise #g 
-cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
+if advancedMethod:
+    # Poll-Schumann
+    attrs = {"flight_id": "1", "aircraft_type": "A21N"}
+    latArray = lineCoords[:,0]
+    lonArray = lineCoords[:,1]
+    altArray = np.linspace(cruiseAltStart, cruiseAltEnd, N) #ft
+    timeArray = pd.date_range("2019-04-01 00:09:00", "2019-04-01 00:15:15", periods=N)
+    
+    fl = Flight(longitude=lonArray, latitude=latArray, altitude_ft=altArray, time=timeArray, flight_id="1", attrs=attrs)
+    
+    # MEEM
+    EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
+    cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
+    cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 
 #------------------------
 # Calculations (Part 2)
@@ -146,7 +154,7 @@ cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
 yearlyFuel = cruiseFuelBurned * 365 * 4
 fuelData = np.full(N,yearlyFuel/N)
 
-plotFuelburn(N, lineCoords, fuelData, outputBasic + "/Fuelburn.png")
+plotFuelburn(N, lineCoords, fuelData, outputDir + "/Fuelburn.png")
 
 #Yearly emissions of NOx (Assuming 2 flight daily for whole year)
 yearlyNOx = 4 * 365.25 * cruiseNOx
@@ -170,8 +178,8 @@ diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * scalingFactor
 diffArrayPM = (atlanticArrayPM - baseArrayPM) * scalingFactor
 diffArrayGlobalO3 = (atlanticArrayGlobalO3 - baseArrayGlobalO3) * scalingFactor
 
-plot_sfc_cs(gridData, diffArrayO3, outputBasic + "/Ozone.png")
-plot_sfc_cs(gridData, diffArrayPM, outputBasic + "/PM.png")
+plot_sfc_cs(gridData, diffArrayO3, outputDir + "/Ozone.png")
+plot_sfc_cs(gridData, diffArrayPM, outputDir + "/PM.png")
 
 #Change in ozone
 totalOzoneChange = np.sum(diffArrayGlobalO3)
@@ -232,7 +240,7 @@ costTotal = cost_CO2 + cost_NOx + cost_con + cost_O3 + cost_PM
 #------------------------
 # .dat file
 #------------------------
-with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
+with open(outputDir + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("-----------------------------------------------------------\n")
     outputFile.write("--------------------Per Flight Numbers---------------------\n")
     outputFile.write("-----------------------------------------------------------\n")
@@ -254,8 +262,8 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")
     outputFile.write("Cruise H2SO4 (kg), " + str(cruiseH2SO4) + "\n")
     outputFile.write("Cruise NOx (kg), " + str(cruiseNOx) + "\n")
-    outputFile.write("Cruise nvPM (g), " + str(cruisenvPMa) + "\n")
-    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPMa) + "\n")
+    outputFile.write("Cruise nvPM (g), " + str(cruisenvPM) + "\n")
+    outputFile.write("Cruise nvPM (10^17), " + str(cruisennvPM) + "\n")
     outputFile.write("\n")
 
     outputFile.write("-----------------------------------------------------------\n")
@@ -324,5 +332,3 @@ with open(outputBasic + "/" + outputNumerical, "w") as outputFile:
     outputFile.write("PM2.5 (USD), " + str(cost_PM) + "\n")
     outputFile.write("O3 (USD), " + str(cost_O3) + "\n")
     outputFile.write("Total Cost, " + str(costTotal) + "\n")
-
-
