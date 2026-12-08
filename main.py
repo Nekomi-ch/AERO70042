@@ -148,19 +148,25 @@ if advancedMethod:
     ) #method
 
     psOutput = ps_model.eval(fl)
+    print(psOutput.dataframe.columns)
 
     dfAircraftMass = psOutput.dataframe.aircraft_mass
     aircraftMassArray = dfAircraftMass.to_numpy()
+    dfFuelBurn = psOutput.dataframe.fuel_burn
+    fuelBurnArray = dfFuelBurn.to_numpy()
+    dfFuelFlow = psOutput.dataframe.fuel_flow
+    fuelFlowArray = dfFuelFlow.to_numpy()
 
-    cruiseFuelBurned = (aircraftMassArray[0]-aircraftMassArray[-1]) / 1000
+
+    cruiseFuelBurned = np.sum(fuelBurnArray) / 1000
     cruiseCO2 = cruiseFuelBurned * 3.16 #ton
     cruiseH2O = cruiseFuelBurned * 1.24 #ton
     cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
     cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
 
-    avgFuelFlow = cruiseFuelBurned*1000 / (3600 * 6 + 15 * 60)
+    avgFuelFlow = np.sum(fuelBurnArray) / (3600 * 6 + 15 * 60)
 
-    fuelDataArray = -np.diff(aircraftMassArray) / ( distance/(N-1) * 0.0341)
+    fuelDataArray = fuelBurnArray / ( distance/(N-1) * 0.0341)
     yearlyFuelDataArray = fuelDataArray * 365.25 * 2
     
     # MEEM
