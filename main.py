@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import os
 import xarray as xr
+from pycontrails import Flight
+from pycontrails.datalib.ecmwf import ERA5
 
 from calculateImpact import calcLTO
 from calculateImpact import cruiseMission
@@ -59,6 +61,8 @@ passengers = 206
 passengerLoadFact = 0.8 #passenger load factor
 passengerWeight = 84 #kg
 cruiseAlt = 34000 #ft Assumed from old flight data
+cruiseAltStart = 33000 #ft Assumed from old flight data
+cruiseAltEnd = 35000 #ft Assumed from old flight data
 fuelSulphurContent = 600 #ppm
 
 totalPassengerWeight = passengerWeight * passengerLoadFact * passengers / 1000 #tons
@@ -120,8 +124,16 @@ cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #kg
 # Calculations (Part 1 Advanced)
 #------------------------
 
-# Setting up array for dividing emissions
+# Poll-Schumann
+attrs = {"flight_id": "1", "aircraft_type": "A21N"}
+latArray = lineCoords[:,0]
+lonArray = lineCoords[:,1]
+altArray = np.linspace(cruiseAltStart, cruiseAltEnd, N) #ft
+timeArray = pd.date_range("2019-04-01 00:09:00", "2019-04-01 00:15:15", periods=N)
 
+fl = Flight(longitude=lonArray, latitude=latArray, altitude_ft=altArray, time=timeArray, flight_id="1", attrs=attrs)
+
+# MEEM
 EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
 cruisenvPMa = cruiseFuelBurned * EI_nvPM_cruise #g 
 cruisennvPMa = cruiseFuelBurned * EI_nnvPM_cruise #10^17
@@ -182,7 +194,7 @@ tCO2eq_CO2 = cruiseCO2 * 365.25 * 4
 
 tCO2eq_NOx = cruiseNOx * 365.25 * 4 * 114 / 1000
 
-#eta_contrail = 0.42
+eta_contrail = 0.42
 AGWP100_CO2 = 1.43 / np.power(10,13)
 AGWP100_con = totalEF * eta_contrail * 4/ (510 * np.power(10,12) * 365.25 * 24 * 3600 * 100)
 tCO2eq_con = AGWP100_con/AGWP100_CO2
