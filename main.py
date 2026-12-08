@@ -151,6 +151,10 @@ if advancedMethod:
 
     dfAircraftMass = psOutput.dataframe.aircraft_mass
     aircraftMassArray = dfAircraftMass.to_numpy()
+
+    cruiseFuelBurned = (aircraftMassArray[0]-aircraftMassArray[-1]) / 1000
+    fuelFlowAlt = cruiseFuelBurned*1000 / (3600 * 6 + 15 * 60)
+
     fuelDataArray = -np.diff(aircraftMassArray) / ( distance/(N-1) * 0.0341)
     yearlyFuelDataArray = fuelDataArray * 365.25 * 2
     
