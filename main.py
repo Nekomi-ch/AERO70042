@@ -29,7 +29,6 @@ from cubeSpherePlot import plot_sfc_cs
 from contrails import netCooling
 from contrails import totEF
 
-
 # Getting input path
 inputPath = sys.argv[1]
 #print(inputPath)
@@ -42,7 +41,10 @@ outputNumerical = "numerical.dat"
 os.makedirs(outputBasic, exist_ok = True)
 os.makedirs(outputAdvanced, exist_ok = True)
 
+#Professor if you reading this, there is no need to change every single variable with this setup. 
+#This is all you need to change to check output of the code
 advancedMethod = True #boolean
+sulphurFree = True #boolean
 
 if advancedMethod:
     outputDir = outputAdvanced
@@ -148,7 +150,6 @@ if advancedMethod:
     ) #method
 
     psOutput = ps_model.eval(fl)
-    print(psOutput.dataframe.columns)
 
     dfAircraftMass = psOutput.dataframe.aircraft_mass
     aircraftMassArray = dfAircraftMass.to_numpy()
@@ -198,6 +199,18 @@ if advancedMethod:
     #EI_nvPM_cruise, EI_nnvPM_cruise = MEEM(cruiseAlt, cruiseM, EI_nvPM_LTO, EI_nnvPM_LTO, maxEI_nnvPM)
     #cruisenvPM = cruiseFuelBurned * EI_nvPM_cruise #g 
     #cruisennvPM = cruiseFuelBurned * EI_nnvPM_cruise #10^17
+
+#------------------------
+# Calculations (Part 1 sulphurFree)
+#------------------------
+
+if sulphurFree:
+    cruiseSO2 = 0
+    cruiseH2SO4 = 0
+
+    cruiseNOx = cruiseNOx * 0.95
+    cruisenvPM = cruisenvPM * 0.5
+    cruisennvPM = cruisennvPM * 0.5
 
 #------------------------
 # Calculations (Part 2)
