@@ -114,8 +114,8 @@ cruiseH2O = cruiseFuelBurned * 1.24 #ton
 cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
 cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
 
-fuelFlowAlt = cruiseFuelBurned * 1000 / time
-fuelFlowSea = seaLevelFuelFlow(cruiseAlt, fuelFlowAlt, cruiseM)
+avgFuelFlow = cruiseFuelBurned * 1000 / time
+fuelFlowSea = seaLevelFuelFlow(cruiseAlt, avgFuelFlow, cruiseM)
 EI_NOx_sea = NOxExtrap(fuelFlow_LTO, EI_NOx_LTO, fuelFlowSea)
 EI_NOx_cruise = NOxEI(EI_NOx_sea, cruiseAlt)
 cruiseNOx = cruiseFuelBurned * EI_NOx_cruise #kg
@@ -138,7 +138,7 @@ if advancedMethod:
     latArray = lineCoords[:,0]
     lonArray = lineCoords[:,1]
     altArray = np.linspace(cruiseAltStart, cruiseAltEnd, N) #ft
-    timeArray = pd.date_range("2019-04-01 09:00:00", "2019-04-01 15:15:00", periods=N)
+    timeArray = pd.date_range("2019-04-01 09:00:00", "2019-04-01 15:18:00", periods=N)
     
     fl = Flight(longitude=lonArray, latitude=latArray, altitude_ft=altArray, time=timeArray, flight_id="1", attrs=attrs)
 
@@ -153,7 +153,12 @@ if advancedMethod:
     aircraftMassArray = dfAircraftMass.to_numpy()
 
     cruiseFuelBurned = (aircraftMassArray[0]-aircraftMassArray[-1]) / 1000
-    fuelFlowAlt = cruiseFuelBurned*1000 / (3600 * 6 + 15 * 60)
+    cruiseCO2 = cruiseFuelBurned * 3.16 #ton
+    cruiseH2O = cruiseFuelBurned * 1.24 #ton
+    cruiseSO2 = 0.98 * fuelSulphurContent/1000 * cruiseFuelBurned * 2 #ton
+    cruiseH2SO4 = 0.02 * fuelSulphurContent/1000 * cruiseFuelBurned * 3 #ton
+
+    avgFuelFlow = cruiseFuelBurned*1000 / (3600 * 6 + 15 * 60)
 
     fuelDataArray = -np.diff(aircraftMassArray) / ( distance/(N-1) * 0.0341)
     yearlyFuelDataArray = fuelDataArray * 365.25 * 2
@@ -277,7 +282,7 @@ with open(outputDir + "/" + outputNumerical, "w") as outputFile:
 
     #Cruise Fuel Burned
     outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned) + "\n")
-    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt) + "\n")
+    outputFile.write("Cruise Fuel Flow (kg/s), " + str(avgFuelFlow) + "\n")
     outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2) + "\n")
     outputFile.write("Cruise H2O (ton), " + str(cruiseH2O) + "\n")
     outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")
@@ -302,7 +307,6 @@ with open(outputDir + "/" + outputNumerical, "w") as outputFile:
 
     #Cruise Fuel Burned
     outputFile.write("Cruise Fuel Burned (tons), " + str(cruiseFuelBurned * 365.25 * 2 ) + "\n")
-    outputFile.write("Cruise Fuel Flow (kg/s), " + str(fuelFlowAlt * 365.25 * 2) + "\n")
     outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2 * 365.25 * 2) + "\n")
     outputFile.write("Cruise H2O (ton), " + str(cruiseH2O * 365.25 * 2) + "\n")
     outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2 * 365.25 * 2) + "\n")
