@@ -21,6 +21,15 @@ Hence, the equation for tCO2eq is shown in Equation \ref{eq:tCO2con}.
 	\label{eq:tCO2con}
 \end{equation}
 
+For O3 and PM2.5 emissions, they are calculated by mortalities and turned into monetary cost through value of a statistical life (VSL), 
+using metrics from the USA as this is where the flight originated and given the values are calculated in terms of USD, no further currency exchanges are needed. 
+The estimations are taken from the EPA with a VSL being 7.4 million USD at the year 2006. \cite{epavsl} And adjusted to the current year with Equation \ref{esl}. 
+
+\begin{equation}
+	VSL_{y} = VSL_{2006} \times {\frac{G_y}{G_{2006}}}^{\epsilon} \times \frac{D_y}{D_{2006}}
+	\label{eq:vsl}
+\end{equation}
+
 \subsection{Policy Comparison}
 
 \subsection{Conclusions and Recommendations}
