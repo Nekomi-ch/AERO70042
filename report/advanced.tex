@@ -3,11 +3,11 @@
 \subsection{Mission Emissions Estimation Methodology (MEEM)}
 
 To better model non-volatile particulate matter (nvPM) during cruise, MEEM method is adapted. \cite{meem} 
-This is an more accurate estimation compared to the basic method, consisting of an adaptation of Boeing Fuel Flow Method 2 (BFFM2). \cite{bffm2}
+This is a more accurate estimation compared to the basic method, consisting of an adaptation of Boeing Fuel Flow Method 2 (BFFM2). \cite{bffm2}
 In which, the method for nitrogen oxides (NOx) was used, but instead of modeling the relation between fuel flow during the landing-and-take-off (LTO) cycle
 and NOx being a log-log relationship, it uses a linear approach instead for modeling nvPM, which is the same for the interpolation step for MEEM.
 
-The method requires quantities, in which some are known such as operating pressure ratio and ratio of specific heats of air.
+The method requires additional quantities, in which some are known, such as operating pressure ratio and ratio of specific heats of air.
 However, there are a few assumptions that have to be made in order to fulfill variables mentioned in the literature, in which estimate values are also given. \cite{meem}
 Compressor efficiency of the engine $\eta_{comp}$ is not known, both due to it being proprietary data and changes depending on operating conditions. 
 While an altitude pressure coefficient $\Pi_{alt}$ which is a factor to deal with engine intake pressure and temperature changes in altitude,
@@ -76,8 +76,8 @@ A smooth linear cruise climb was taken between the beginning and end altitudes d
 
 The package provides the change in fuel burn and fuel burn rate between each discrete point made throughout the flight, 
 with cruise climb modeled in, there is a visible decrease in the rate of fuel burn as the flight reaches it's destination. 
-Shown in Figure \ref{fig:fuelburnA}.
-The rate of fuel burn in the Poll-Schumann model is larger than the average rate of fuel burn that the basic method provides,
+Shown in Figure \ref{fig:fuelburnA},
+the rate of fuel burn in the Poll-Schumann model is larger than the average rate of fuel burn that the basic method provides,
 even at the end of its journey. Which causes a 13.2 \% increase in yearly fuel burn.
 
 As altitude and rate of fuel burn changes throughout the flight, the emissions indices that are affected by it,
@@ -100,7 +100,7 @@ while the large increase in nvPM is largely due to the affects of MEEM previousl
 			\hline
 			NOx (kg) & 263 & 323 & 23.0 \\
 			nvPM (g) & 318 & 612 & 92.8 \\
-			nvPM (\# $\times 10^17$ ) & 40.6 & 82.9 & 104 \\
+			nvPM (\# $\times 10^{17}$ ) & 40.6 & 82.9 & 104 \\
 			\hline
 		\end{tabular}
 	\end{center}

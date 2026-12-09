@@ -22,14 +22,76 @@ Hence, the equation for tCO2eq is shown in Equation \ref{eq:tCO2con}.
 \end{equation}
 
 For O3 and PM2.5 emissions, they are calculated by mortalities and turned into monetary cost through value of a statistical life (VSL), 
-using metrics from the USA as this is where the flight originated and given the values are calculated in terms of USD, no further currency exchanges are needed. 
-The estimations are taken from the EPA with a VSL being 7.4 million USD at the year 2006. \cite{epavsl} And adjusted to the current year with Equation \ref{esl}. 
+using metrics from the US as this is where the flight originated and given the values are calculated in terms of USD, no further currency exchanges are needed. 
+The estimations are taken from the EPA with a VSL being 7.4 million USD at the year 2006. \cite{epavsl} And adjusted to the current year with Equation \ref{eq:vsl}.
+With $G$ being real US GDP per capita for year, $D$ being GDP implicit price deflator for year, and $\epsilon = 0.7$ being US-specific income elasticity. 
+This results in a VSL of 14.2 million USD for 2026.
 
 \begin{equation}
-	VSL_{y} = VSL_{2006} \times {\frac{G_y}{G_{2006}}}^{\epsilon} \times \frac{D_y}{D_{2006}}
+	VSL_{y} = VSL_{2006} \times \left( \frac{G_y}{G_{2006}} \right)^{\epsilon} \times \frac{D_y}{D_{2006}}
 	\label{eq:vsl}
 \end{equation}
 
-\subsection{Policy Comparison}
+It was found that there is a 0.7 \% in all-cause mortality for every \si{\mu m / m^3} of PM2.5 concentration \cite{EPA_2004}, and 
+a 2 \% increase for every 10 ppb increase in O3 \cite{turner2016long} for people aged over 30, which is estimated to be 65 \% of the population, 
+with an all-cause mortality rate of 0.7 \%. 
+Mortality rate is obtained by intersecting population data and the change in PM2.5 and O3 on an cubed sphere grid, and using Equations \ref{eq:pm25} and \ref{eq:o3},
+with PM2.5 in \si{\mu m / m^3} and O3 in \si{ppb}.
+
+\begin{equation}
+	M = M_{allcause} * (1.007^{PM2.5} - 1)
+	\label{eq:pm25}
+\end{equation}
+
+\begin{equation}
+	M = M_{allcause} * (1.02^{O3/10} - 1)
+	\label{eq:o3}
+\end{equation}
+
+\subsection{Costs and Policy Comparison}
+
+The main comparison that is being done is to evaluate the possibility of adopting a sulphur-free sustainable aviation fuel, 
+this will eliminate all fuel-sulphur content, with added benefits of removing 50 \% of nvPM and 5 \% NOx. However, it costs twice as much as conventional jet fuel.
+
+To compare, the environmental costs in both types of fuel is listed in Table \ref{tab:cost}
+This causes metrics such as PM2.5 to be decreased, and one person's life can be saved yearly just from the reduction in particulate matter alone. 
+Furthermore, the slight reduction of NOx emissions has a slight decrease in surface ozone, which is resulted in chemical processes from NOx.
+
+\begin{table}[htb]
+	\caption{Yearly Environmental Costs by Emission Compared by Fuel}\label{tab:cost}
+	\begin{center}
+		\begin{tabular}[c]{|l|l|l|}
+			\hline
+			Emission Type & Business as Usual (million USD) & Sulphur-Free (million USD) \\
+			\hline
+			CO2 & 7.46 & 7.46 \\ 
+			NOx & 5.78 & 5.49 \\   
+			Contrail & -0.703 & -0.703 \\  
+			\hline
+			PM2.5 & 44.6 & 21.2 \\  
+			O3 & 123 & 116 \\  
+			\hline
+			\hline 
+			Total & 180 & 150 \\  
+			\hline
+		\end{tabular}
+	\end{center}
+\end{table}	
 
 \subsection{Conclusions and Recommendations}
+
+During the time of writing, jet fuel costs 1142.02 USD per ton on average. \cite{iatafuel} 
+With a yearly fuel consumption of 10978.4 tons, which is a total of 12.53 million USD. 
+
+While from the environmental cost evaluation, a 30 million USD can be saved on environmental costs with just five different types of pollutants. 
+Not including impact due to fuel-sulphur content and the pollution only takes cruise into account, and haven't had the effects during the LTO cycle added. 
+Furthermore, from the current contrail data, 52 \% of days generate net-cooling contrails, 
+which differs by year and route, so in some cases, it could have a net-warming effect. 
+
+On the surface, it is highly recommended to adopt this sulphur-free fuel from an overall perspective. 
+However, possible frictions include costs that will affect the airline, with aircraft fuel and oil taking up 28.7 \% of an airline's operating costs, \cite{iatacost}
+which will be pushed onto regular passengers with increased boarding pass prices. 
+Not only that there needs to be infrastructural changes required for airports involved, which will have extra costs not accounted for in this study. 
+
+While necessary, there needs to be incentives for airlines and airports to make the switch, such as sustainable fuel subsidies or increased taxation on regular fuel use. 
+To ensure smooth transition, this will be taken for a longer period such as 5 years to ensure travelers have enough time to get used to the increased ticket prices.

@@ -248,6 +248,9 @@ diffArrayO3 = (atlanticArrayO3 - baseArrayO3) * scalingFactor
 diffArrayPM = (atlanticArrayPM - baseArrayPM) * scalingFactor
 diffArrayGlobalO3 = (atlanticArrayGlobalO3 - baseArrayGlobalO3) * scalingFactor
 
+if sulphurFree:
+    diffArrayPM = diffArrayPM * 0.5
+
 plot_sfc_cs(gridData, diffArrayO3, outputDir + "/Ozone.png")
 plot_sfc_cs(gridData, diffArrayPM, outputDir + "/PM.png")
 
@@ -282,11 +285,11 @@ tCO2eq_con = totalEF * 2 / tCO2EF
 #mortalities
 popData = xr.open_dataset(inputPath + "GC_Output/Population_2015_c48.nc")
 popGrid = popData["pop"].values[0,:,:,:]
-allMortGrid = popGrid * 0.65 * 0.007 #over 30, all-cause-mortality
-allRespGrid = popGrid * 490 / 1000000 #over 30, all-cause-mortality
+allMortGrid = popGrid * 0.007 * 0.65#over 30, all-cause-mortality
+allRespGrid = popGrid * 0.007 * 0.65#over 30, all-cause-mortality
 
-mortGridPM = allMortGrid * (np.power(1.01,diffArrayPM) - 1)
-mortGridO3 = allRespGrid * (np.power(1.14,diffArrayO3*100000000) - 1)
+mortGridPM = allMortGrid * (np.power(1.007,diffArrayPM) - 1)
+mortGridO3 = allRespGrid * (np.power(1.02,diffArrayO3*100000000) - 1)
 
 totMortPM = np.sum(mortGridPM)
 totMortO3 = np.sum(mortGridO3)
@@ -294,6 +297,8 @@ totMortO3 = np.sum(mortGridO3)
 #Costs, Use Q3 numbers for 06 and 26
 VSL_US06 = 7.4 * np.power(10,6)
 VSL_US26 = VSL_US06 * np.power((71909 / 54886), 0.7) * (134.020/84.468)
+
+print(VSL_US26)
 
 SCC = 215 #per ton
 
@@ -325,7 +330,7 @@ with open(outputDir + "/" + outputNumerical, "w") as outputFile:
 
     #Cruise Fuel Burned
     outputFile.write("Cruise Fuel Burned (Tons), " + str(cruiseFuelBurned) + "\n")
-    outputFile.write("Cruise Fuel Flow (kg/s), " + str(avgFuelFlow) + "\n")
+    outputFile.write("Average Fuel Flow (kg/s), " + str(avgFuelFlow) + "\n")
     outputFile.write("Cruise CO2 (ton), " + str(cruiseCO2) + "\n")
     outputFile.write("Cruise H2O (ton), " + str(cruiseH2O) + "\n")
     outputFile.write("Cruise SO4 (kg), " + str(cruiseSO2) + "\n")

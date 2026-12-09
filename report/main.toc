@@ -1,10 +1,12 @@
 \babel@toc {english}{}\relax 
-\contentsline {section}{List of Figures}{2}{}%
-\contentsline {section}{List of Tables}{3}{}%
-\contentsline {section}{\numberline {1}Advanced Method}{4}{}%
-\contentsline {subsection}{\numberline {1.1}Mission Emissions Estimation Methodology (MEEM)}{4}{}%
-\contentsline {subsection}{\numberline {1.2}Poll-Schumann Trajectory Model}{4}{}%
-\contentsline {section}{\numberline {2}Yearly Environmental Impact}{5}{}%
-\contentsline {subsection}{\numberline {2.1}Calculation Methods}{5}{}%
-\contentsline {subsection}{\numberline {2.2}Policy Comparison}{6}{}%
-\contentsline {subsection}{\numberline {2.3}Conclusions and Recommendations}{6}{}%
+\contentsline {section}{List of Figures}{2}{section*.1}%
+\contentsline {section}{List of Tables}{3}{section*.2}%
+\contentsline {section}{\numberline {1}Advanced Method}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Mission Emissions Estimation Methodology (MEEM)}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Poll-Schumann Trajectory Model}{4}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Yearly Environmental Impact}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Calculation Methods}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Costs and Policy Comparison}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Conclusions and Recommendations}{6}{subsection.2.3}%
+\contentsline {section}{Appendix}{8}{section*.4}%
+\contentsline {subsection}{\numberline {2.4}Codebase Link}{8}{subsection.2.4}%
