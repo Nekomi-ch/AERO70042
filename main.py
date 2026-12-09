@@ -259,8 +259,7 @@ totalOzoneChange = totalOzoneChange / np.power(10,3) #change to tons
 # Calculations (Part 3)
 #------------------------
 
-coolingPercent = netCooling(inputPath)
-heatingPercent = 100 - coolingPercent
+coolingPercent, heatingPercent = netCooling(inputPath)
 totalEF = totEF(inputPath)
 
 #------------------------
@@ -273,11 +272,12 @@ tCO2eq_CO2 = cruiseCO2 * 365.25 * 2
 tCO2eq_NOx = cruiseNOx * 365.25 * 2 * 114 / 1000
 
 eta_contrail = 0.42
-AGWP100_CO2 = 1.43 / np.power(10,13)
-AGWP100_con = totalEF * eta_contrail * 2/ (510 * np.power(10,12) * 365.25 * 24 * 3600 * 100)
-tCO2eq_con = AGWP100_con/AGWP100_CO2
+#AGWP100_CO2 = 1.43 / np.power(10,13)
+#AGWP100_con = totalEF * eta_contrail * 2 / (510 * np.power(10,12) * 365.25 * 24 * 3600)
+#tCO2eq_con = AGWP100_con/AGWP100_CO2
 
-#tCO2eq_con = totalEF / (0.54 * np.power(10,11)) * 11
+tCO2EF = 4.70 * np.power(10,12) / 3.16
+tCO2eq_con = totalEF * 2 / tCO2EF
 
 #mortalities
 popData = xr.open_dataset(inputPath + "GC_Output/Population_2015_c48.nc")
@@ -295,7 +295,7 @@ totMortO3 = np.sum(mortGridO3)
 VSL_US06 = 7.4 * np.power(10,6)
 VSL_US26 = VSL_US06 * np.power((71909 / 54886), 0.7) * (134.020/84.468)
 
-SCC = 256 #per ton
+SCC = 215 #per ton
 
 cost_CO2 = tCO2eq_CO2 * SCC 
 cost_NOx = tCO2eq_NOx * SCC

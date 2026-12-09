@@ -1,0 +1,26 @@
+\section{Yearly Environmental Impact}
+
+\subsection{Calculation Methods}
+
+The mortality and monetary impact is calculated from multiple sources of emissions. 
+This report covers a list consisting of: Carbon Dioxide (CO2), NOx, contrails, surface ozone (O3), and particulate matter (PM2.5).
+
+For CO2, NOx, and contrails, they are calculated by converting them to tons of CO2 equivalent (tCO2eq) and valued by the social cost of carbon (SCC). 
+The cost of 1 ton of carbon is priced at 215 USD with a near-term rate of 2.0 \% at the year of writing (2026). \cite{epa2023epa} 
+Calculation for CO2 emissions is simply gained by multiplying fuel burn with a factor of 3.16, as fuel is mostly made by hydrocarbons, 
+it is obtained by comparing molar masses. To convert total NOx emissions to tCO2eq, a factor of 114 was used using GWP100. \cite{lee2021contribution}
+GWP100 was chosen for this calculation due to larger amount of existing literature using the same metric. 
+
+Regarding contrail calculations, data for energy forcing (EF) for each day of the route has been provided for the year 2019, and used as an sample. 
+In which, one round trip per day, take-off at 0900 UTC was assumed. An effective rate of $\eta_{contrail} = 0.42$ was chosen for this simulation. \cite{lee2021contribution}
+While the EF per ton of fuel due to CO2 is estimated to be $4.70 \times 10^{12} \si{J / ton}$. \cite{teoh2020mitigating}. 
+Hence, the equation for tCO2eq is shown in Equation \ref{eq:tCO2con}.
+
+\begin{equation}
+	tCO2eq = \frac{\eta_{contrail} \Sigma EF_{contrail}}{4.70 \times 10^{12} / 3.16}
+	\label{eq:tCO2con}
+\end{equation}
+
+\subsection{Policy Comparison}
+
+\subsection{Conclusions and Recommendations}

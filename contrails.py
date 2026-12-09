@@ -11,6 +11,7 @@ def ppSatIce(temperature):
 def netCooling(inputPath):
     months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
     cool = 0 #init
+    heat = 0
     count = 0
 
 
@@ -25,12 +26,15 @@ def netCooling(inputPath):
 
                 if j < 0 :
                     cool += 1
+                elif j > 0 :
+                    heat += 1
                 else:
                     cool = cool
 
     coolPercent = (cool / count) * 100
+    heatPercent = (heat / count) * 100
     
-    return coolPercent
+    return coolPercent, heatPercent
 
 def totEF(inputPath):
     months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']

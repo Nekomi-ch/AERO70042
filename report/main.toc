@@ -4,3 +4,7 @@
 \contentsline {section}{\numberline {1}Advanced Method}{4}{}%
 \contentsline {subsection}{\numberline {1.1}Mission Emissions Estimation Methodology (MEEM)}{4}{}%
 \contentsline {subsection}{\numberline {1.2}Poll-Schumann Trajectory Model}{4}{}%
+\contentsline {section}{\numberline {2}Yearly Environmental Impact}{5}{}%
+\contentsline {subsection}{\numberline {2.1}Calculation Methods}{5}{}%
+\contentsline {subsection}{\numberline {2.2}Policy Comparison}{6}{}%
+\contentsline {subsection}{\numberline {2.3}Conclusions and Recommendations}{6}{}%
